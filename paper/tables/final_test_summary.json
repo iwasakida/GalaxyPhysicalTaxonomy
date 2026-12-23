@@ -1,0 +1,49 @@
+{
+  "evaluated_at": "2026-12-23T18:15:53+09:00",
+  "n_test_planned": 1024,
+  "n_test_ok": 929,
+  "n_test_blocks": 597,
+  "retrieval": {
+    "cca2": {
+      "recall_img_to_spec": 0.26601520086862107,
+      "recall_spec_to_img": 0.2671009771986971,
+      "n_queries": 921,
+      "chance": 0.09018905063472873,
+      "median_candidates": 177.0
+    },
+    "v2_seed42": {
+      "recall_img_to_spec": 0.48859934853420195,
+      "recall_spec_to_img": 0.48425624321389793,
+      "n_queries": 921,
+      "chance": 0.09018905063472873,
+      "median_candidates": 177.0
+    },
+    "v2_seed43": {
+      "recall_img_to_spec": 0.4560260586319218,
+      "recall_spec_to_img": 0.4603691639522258,
+      "n_queries": 921,
+      "chance": 0.09018905063472873,
+      "median_candidates": 177.0
+    },
+    "v2_seed44": {
+      "recall_img_to_spec": 0.47014115092290987,
+      "recall_spec_to_img": 0.46688382193268185,
+      "n_queries": 921,
+      "chance": 0.09018905063472873,
+      "median_candidates": 177.0
+    }
+  },
+  "image_only_transfer": {
+    "r2_c_img_to_c": 0.9829779267311096,
+    "r2_c_img_to_c_spec_seed42": 0.9332150220870972,
+    "r2_c_img_to_c_spec_all_seeds": {
+      "seed42": 0.9332150220870972,
+      "seed43": 0.9300734996795654,
+      "seed44": 0.934556245803833
+    },
+    "cluster_agreement_10gmm": 0.6813778256189451,
+    "cluster_brier_10gmm": 0.4379845294240844,
+    "high_conf_gt085_n": 91,
+    "high_conf_gt085_agreement": 0.9340659340659341
+  }
+}

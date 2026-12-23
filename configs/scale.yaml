@@ -1,0 +1,65 @@
+seed: 42
+spectral_seed: 20261218
+run: runs/scale-v1
+raw: data/raw
+sources:
+  objects: ../GalaxySpectra-VAE/outputs/desi-dr1-bgs-balanced/objects.parquet
+  latent: ../GalaxySpectra-VAE/outputs/desi-dr1-bgs-interpretation/latent_coordinates.parquet
+  physical: ../GalaxySpectra-VAE/outputs/desi-dr1-bgs-interpretation/physical_catalog.parquet
+  splits: ../GalaxySpectra-VAE/outputs/desi-dr1-bgs-manifold/splits.parquet
+  xgass: ../xGASS_HI_Inclination/xgass.ascii
+group_url: https://data.desi.lbl.gov/public/dr1/vac/dr1/bgs-groups/v1.0/bgs-groups-dr1-v1.0.fits
+sample: {train: all, validation: all}
+z_edges: [0.03, 0.06, 0.09, 0.12, 0.15]
+duplicate_arcsec: 1.0
+external_arcsec: 3.0
+external_dz: 0.001
+image:
+  url: https://www.legacysurvey.org/viewer/fits-cutout
+  layer: ls-dr9
+  bands: grz
+  size: 128
+  pixscale: 0.262
+  workers: 4
+  attempts: 3
+  timeout: 25
+  max_bad_fraction: 0.03
+  max_center_offset_px: 0.25
+features:
+  aperture_px: [4, 8, 16, 24, 32]
+  sky_annulus_px: [44, 60]
+  pca_components: 8
+baseline:
+  cca_components: 2
+  cca_regularization: 0.2
+  ridge_alpha: 10
+  minimum_train_labels: 20
+  minimum_validation_labels: 8
+  retrieval_delta_z: 0.025
+  retrieval_delta_mag: 0.8
+  permutations: 10
+training:
+  seeds: [42, 43, 44]
+  common_dims: [2, 4, 6]
+  private_dim: 2
+  batch_size: 64
+  epochs: 50
+  patience: 8
+  learning_rate: 0.001
+  temperature: 0.15
+  weights: [1.0, 1.0, 0.1]
+evaluation:
+  hi_threshold: 0.05
+  minimum_decisive: 100
+  minimum_per_class: 25
+  minimum_blocks: 10
+  bootstrap: 2000
+
+scale:
+  validation_size: 512
+  initial_train_size: 4096
+  curve_sizes: [128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 246483]
+  curve_seeds: [42, 43, 44]
+  min_free_gib: 8
+  acquisition_batch: 64
+  manga_workers: 6

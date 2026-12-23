@@ -1,0 +1,89 @@
+{
+  "updated": "2026-12-23T17:12:50+09:00",
+  "n_train": 243195,
+  "n_val": 29076,
+  "continuous_coordinates_are_primary": true,
+  "exploratory_mixtures": [
+    {
+      "mode": "shared",
+      "k": 10,
+      "train_bic": 24607.947475973146,
+      "val_log_likelihood": -0.4192335914103155,
+      "ari_block_median": 0.5797709869819738,
+      "ari_seed_median": 0.5934640359945953,
+      "median_log_density_valley": 1.6552852668368576,
+      "intrinsic_dim_2nn_train": 3.9773203819223273
+    },
+    {
+      "mode": "paired",
+      "k": 10,
+      "train_bic": 675128.8689909835,
+      "val_log_likelihood": -11.273084582296036,
+      "ari_block_median": 0.6038915370334281,
+      "ari_seed_median": 0.6246425728639188,
+      "median_log_density_valley": 2.5797158706839856,
+      "intrinsic_dim_2nn_train": 8.218638161244229
+    },
+    {
+      "mode": "image",
+      "k": 10,
+      "train_bic": 364154.5058219137,
+      "val_log_likelihood": -6.118348912336121,
+      "ari_block_median": 0.5657060373125555,
+      "ari_seed_median": 0.5672713982253105,
+      "median_log_density_valley": 2.1176577567233257,
+      "intrinsic_dim_2nn_train": 6.250731629946849
+    },
+    {
+      "mode": "spectrum",
+      "k": 10,
+      "train_bic": 355680.822586674,
+      "val_log_likelihood": -5.899630970867228,
+      "ari_block_median": 0.7253432581291938,
+      "ari_seed_median": 0.8901512409834528,
+      "median_log_density_valley": 2.542118478853115,
+      "intrinsic_dim_2nn_train": 5.516640330015107
+    }
+  ],
+  "image_to_paired_cluster_agreement": 0.6697620030265511,
+  "image_to_paired_brier": 0.45622036043970726,
+  "image_to_paired_calibration": [
+    {
+      "lo": 0.0,
+      "hi": 0.3,
+      "n": 155,
+      "mean_conf": 0.27929009246367154,
+      "agreement": 0.4258064516129032
+    },
+    {
+      "lo": 0.3,
+      "hi": 0.5,
+      "n": 8623,
+      "mean_conf": 0.4333967157675329,
+      "agreement": 0.46689087324597006
+    },
+    {
+      "lo": 0.5,
+      "hi": 0.7,
+      "n": 8707,
+      "mean_conf": 0.5710038082538731,
+      "agreement": 0.6103135408292178
+    },
+    {
+      "lo": 0.7,
+      "hi": 0.85,
+      "n": 8623,
+      "mean_conf": 0.7685073454713014,
+      "agreement": 0.849008465731184
+    },
+    {
+      "lo": 0.85,
+      "hi": 1.01,
+      "n": 2968,
+      "mean_conf": 0.8917134524634737,
+      "agreement": 0.9255390835579514
+    }
+  ],
+  "val_r2_img_common_to_paired_common": 0.9809278198275956,
+  "val_r2_img_common_to_spec_common": 0.924049239462142
+}

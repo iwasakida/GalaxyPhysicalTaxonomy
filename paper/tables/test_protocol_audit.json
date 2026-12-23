@@ -1,0 +1,21 @@
+{
+  "frozen_at": "2026-12-23T17:39:06+09:00",
+  "raw_test_rows": 30624,
+  "excluded_close_pairs": 4,
+  "excluded_external_matches": 38,
+  "eligible_test_rows": 30582,
+  "selected_test_1024": 1024,
+  "selected_test_1024_group_mass": 189,
+  "selected_test_1024_healpix_blocks": 632,
+  "dev_id_overlap": 0,
+  "dev_healpix_overlap": 0,
+  "frozen_sha256": {
+    "baselines_n243195": "cff168a18ad3a299f2c6c60a88b42b8bed80a86a72160b0ab85df2fc51efd7f4",
+    "v2_transforms": "f5e74030acd1346c77286579c85f4a78c8bb42d458eb13318cc8356222b81376",
+    "v2_seed42": "797c968946b7023454f80e62dba8a0424a5356f8589ba7ec7ef0347dcf8d272d",
+    "v2_seed43": "ed05abfb4f3f91d403832c25360e8119f497b1de92efbe23e76250678498f840",
+    "v2_seed44": "69937e7e202072bd482db988ecdae7a15077009c91b63819a20455f225a8f421",
+    "taxonomy_mixtures": "e1fc004f3bfe95bb7a936c2ea13b5a7608426aadfaae43e184aac6d4a5ce946d",
+    "test_manifest_1024": "b24406265c16066724162a1aa5736cf931a4815a0372dd2024e94d9957e83d7b"
+  }
+}

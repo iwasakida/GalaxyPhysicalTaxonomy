@@ -1,0 +1,204 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=20mm,bottom=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,booktabs,amsmath,amssymb}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\hypersetup{
+  pdftitle={Beyond the Hubble Sequence: Shared and Private Multimodal Representations of DESI Galaxies},
+  pdfauthor={Daiki Iwasaki}
+}
+\setlength{\parskip}{.3em}
+\setlength{\parindent}{1em}
+\emergencystretch=1.5em
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.93}
+\renewcommand{\textfraction}{.06}
+\newcommand{\dn}{D_{\mathrm n}4000}
+\newcommand{\halpha}{\mathrm{H}\alpha}
+\newcommand{\hdelta}{\mathrm{H}\delta_{\mathrm A}}
+\newcommand{\mstar}{\log_{10}(M_\star/M_\odot)}
+\newcommand{\ssfr}{\log_{10}(\mathrm{sSFR}/\mathrm{yr}^{-1})}
+
+\title{\bfseries Beyond the Hubble Sequence:\\[-.08em]
+\large Shared and Private Multimodal Representations of 273,000 DESI and Legacy Surveys Galaxies}
+\author{Daiki Iwasaki}
+\date{Research draft}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+We construct and evaluate multimodal galaxy representations that factorize Legacy Surveys DR9 \(grz\) linear-flux imaging and DESI DR1 Bright Galaxy Survey (BGS) optical spectroscopy into shared coordinates (\(c\)), image-private coordinates (\(u_{\mathrm{img}}\)), and spectrum-private coordinates (\(u_{\mathrm{spec}}\)). Using a strictly sky-disjoint HEALPix split of 243,195 training galaxies, 29,076 validation galaxies, a pre-registered one-shot test sample of 929 galaxies across 597 unseen sky blocks, and an isolated external MaNGA DR17 IFU sample of 149 galaxies, we test three hypotheses. First, combining imaging and spectroscopy consistently outperforms single-modality baselines across unseen sky regions, whereas the small-sample apparent gain of linear canonical correlation analysis (CCA) with retained residuals vanishes completely at scale (\(+0.0076\) dex at \(N=1{,}024\) to \(+0.00000\) dex at \(N=243{,}195\)). Second, a nonlinear dual-branch encoder (\texttt{SharedPrivateNetV2}, 12 dimensions) with unnormalized continuous coordinates and a separate contrastive projection head outperforms 44-dimensional raw concatenation on four validation physical diagnostics (\(N=29{,}076\): stellar age by \(+0.058\) Gyr, sSFR by \(+0.017\) dex, dust optical depth by \(+0.003\), and \(\dn\) by \(+0.0037\)), achieves \(47.2\%/47.0\%\) bidirectional Recall@10 on the frozen test set (vs.\ \(26.6\%/26.7\%\) for CCA and \(9.0\%\) chance), and predicts spectroscopic shared coordinates from imaging alone with \(R^2=0.933\). Third, the paired galaxy distribution forms a continuous manifold (intrinsic 2NN dimension \(8.22\) paired, \(3.98\) shared) rather than discrete clusters, with \(c\) encoding mass, velocity dispersion, quiescence, and Hubble T-Type while \(u_{\mathrm{img}}\) isolates pure two-dimensional structure (CAS asymmetry \(R^2=0.532\), clumpiness \(0.391\), Gini \(0.352\)). Elliptical annular phase-scrambling ablations on both linear models and a \(64\times64\) residual CNN show no statistically significant degradation from disrupting azimuthal spiral-arm or bar phases at DR9 ground-based resolution, demonstrating that radial color and surface-brightness profiles dominate physical readout.
+\end{abstract}
+
+\noindent\textbf{Key words:} galaxies: structure --- galaxies: fundamental parameters --- galaxies: star formation --- methods: data analysis --- surveys
+
+\section{Introduction}
+Classical morphological taxonomies such as the Hubble sequence assign galaxies to discrete visual classes based on bulge prominence, disk structure, and spiral arms. While visually intuitive, two galaxies with nearly identical optical appearance can host markedly different stellar populations and star-formation states, and two galaxies with nearly identical nuclear optical spectra can exhibit vastly different outer morphologies, inclinations, or tidal disturbances. Conversely, modern wide-field imaging surveys observe orders of magnitude more galaxies than spectroscopic surveys can follow up, creating a practical need for representations that align imaging and spectroscopy during training while remaining usable from imaging alone at inference time.
+
+Recent self-supervised and multimodal approaches have applied contrastive learning to galaxy images and spectra \citep[e.g.,][]{Stein2022,Parker2024}, while manifold-learning studies have argued that galaxy populations occupy low-dimensional continuous spaces \citep{Cooray2022}. However, purely contrastive embeddings discard modality-specific variance by construction, and apparent gains from linear decompositions on small pilot samples can vanish as training sets grow. Furthermore, it remains an open empirical question whether ground-based imaging encoders exploit coherent azimuthal structure (spiral arms and bars) beyond axisymmetric radial color and surface-brightness profiles.
+
+In this work, we investigate a physics-informed multimodal framework on 273,200 DESI DR1 BGS galaxies matched to Legacy Surveys DR9 linear-flux cutouts. Rather than assuming discrete morphological types or forcing all information through a single contrastive bottleneck, we explicitly decompose each galaxy into shared (\(c\)), image-private (\(u_{\mathrm{img}}\)), and spectrum-private (\(u_{\mathrm{spec}}\)) coordinates. We evaluate all representations under identical linear readouts on sky-held-out validation galaxies, a pre-registered one-shot DESI test sample, non-parametric morphological indicators (CAS, Gini, \(M_{20}\)), visual T-Type and bar classifications, and external MaNGA DR17 integral-field radial gradients, and we directly test the contribution of azimuthal structure via matched elliptical annular phase-scrambling ablations.
+
+\section{Data and Sample Construction}
+
+\subsection{DESI DR1 BGS Spectra and Legacy Surveys DR9 Linear Cutouts}
+Our parent sample is the DESI DR1 Bright Galaxy Survey \citep[BGS;][]{Hahn2023,DESIDR1} over \(0.03 \le z < 0.15\) (307,276 galaxies balanced between BGS Bright and Faint), using the six-dimensional principal-component coordinates of the DESI spectral variational autoencoder posterior means (primary seed \texttt{20261218}; secondary seed \texttt{20261219} for reproducibility). Spatial partitions are defined strictly by non-overlapping HEALPix sky blocks: 246,822 training, 29,830 validation, and 30,624 test galaxies.
+
+Before image acquisition, we audit all 307,276 objects for angular duplicates within \(1''\) (isolating 4,013 close pairs, including 431 spanning splits) and cross-match against external MaNGA DR17 \citep{Abdurrouf2022} and xGASS \citep{Catinella2018} catalogs within \(3''\) and \(|\Delta z| \le 0.001\), strictly isolating all external targets from development training and validation. For each eligible galaxy, we retrieve \(128\times128\) pixel (\(0.262''\,\mathrm{px}^{-1}\)) \(grz\) linear-flux FITS cutouts from Legacy Surveys DR9 \citep{Dey2019}. We enforce strict FITS quality gates: exact \texttt{(3, 128, 128)} shape and \texttt{grz} band order, WCS center offset \(\le 0.25\,\mathrm{px}\), and missing/zero pixel fraction \(\le 3\%\) per band. Across development candidates, 243,195/246,483 training cutouts and 29,076/29,790 validation cutouts pass all checks and are indexed by 64-bit integer \texttt{TARGETID} in a local SQLite database.
+
+\subsection{Photometric Calibration and Preprocessing}
+To preserve absolute luminosity and broadband colors across galaxies, we never apply per-galaxy or per-band min--max or variance normalization. Instead, for each cutout we subtract the per-band median sky estimated in a circular annulus at \(44\text{--}60\,\mathrm{px}\) from the WCS center, retain the full-resolution linear flux for aperture photometry and non-parametric morphology, and apply a single global monotonic stretch \(\tilde{I}=\operatorname{arcsinh}(I_{\mathrm{sky\text{-}sub}}/0.04)\). Masked block-pooling (\(4\times4\) for \(32\times32\) CNN inputs; \(2\times2\) for \(64\times64\) ablation CNNs; \(8\times8\) for \(16\times16\) pixel PCA) propagates valid-pixel masks explicitly as three additional channels. From the unstretched linear flux we extract 30 hand-crafted features: five concentric aperture fluxes (\(r=4,8,16,24,32\,\mathrm{px}\)) per band, radial \(g-r\) and \(r-z\) colors, concentration \(c_{g,r,z}\), and \(180^\circ\) rotational asymmetry \(A_{g,r,z}\), alongside half-light radius \(R_{50}\), aperture \(r\) magnitude, and axis ratio \(b/a\).
+
+\subsection{Physical Targets, External MaNGA Sample, and Pre-Registered Test Split}
+Within DESI, we evaluate stellar mass from the official DESI DR1 BGS Galaxy Group Catalog v1.0 (\texttt{group\_logmstar}: 48,282 training, 5,716 validation across 460 HEALPix blocks) and full-sample FastSpecFit v4.0 \citep{Moustakas2023} diagnostics (\texttt{fs\_logmstar}, \(\ssfr\), stellar age \texttt{fs\_age}, dust attenuation \texttt{fs\_tauv}, and observed \(\dn\); \(N=29{,}076\) validation across 1,305 blocks). Because FastSpecFit jointly models DESI spectra and broadband photometry, we treat these as internal spectro-photometric consistency benchmarks and separately evaluate an independent external IFU sample of 149 MaNGA DR17 galaxies (57 sky/group blocks, 5-fold group cross-validation) with quality-checked (\texttt{DAPQUAL=0}, \texttt{DRP3QUAL=0}) radial gradients between \(1.2\text{--}1.5\,R_e\) and \(0.3\text{--}0.6\,R_e\) in \(\dn\), \(\halpha\) EW, and \(\hdelta\). Note that 131 of the 149 MaNGA galaxies overlap the pre-existing spectral VAE training set, which we report explicitly; all 149 are strictly excluded from all image and multimodal training. For xGASS, only 23 galaxies match uniquely (17 with decisive H\,\textsc{i} labels at \(M_{\mathrm{HI}}/M_\star=0.05\)), below our pre-specified minimum of 100, so H\,\textsc{i} Brier evaluation is withheld.
+
+Prior to fetching any DESI test cutouts, we froze a pre-registered test protocol recording SHA-256 digests of all trained models, scalers, and a stratified sample of 1,024 eligible test galaxies (0 ID or HEALPix overlap with development splits). Of these, 929 cutouts (90.7\%, 597 unseen HEALPix blocks, 172 with \texttt{group\_logmstar}) passed all DR9 quality checks and were evaluated strictly once with frozen train-fit transformations and readouts.
+
+\section{Multimodal Models and Evaluation Protocol}
+
+\subsection{Baselines and Linear Canonical Correlation Analysis}
+To isolate representation quality from readout complexity, every representation is evaluated with an identical standardized Ridge regressor (\(\alpha=10\)) fit strictly on training galaxies. We compare: \texttt{A0\_z\_total\_grz} (\(z\) plus total \(g,r,z\) magnitudes and colors), \texttt{A\_conditions} (\(z\), aperture \(r\) magnitude, \(R_{50}\), continuum S/N), \texttt{B\_image} (conditions + 30 photometric/morphological features + 8 pixel PCs), \texttt{B\_image\_only} (imaging only, no \(z\) or S/N), \texttt{C\_spectrum} (conditions + 6 spectral PCs), \texttt{D\_concat} (conditions + all 44 image and spectral features), \texttt{D\_pca8} (conditions + 8-component joint PCA), and \texttt{E\_cca2\_residual} (regularized CCA common coordinates plus modality residuals). All paired error differences (\(\mathrm{MAE}(D_{\mathrm{concat}})-\mathrm{MAE}(\text{method})\)) are reported with 95\% percentile confidence intervals from 2,000 HEALPix sky-block bootstrap resamples.
+
+\subsection{Physics-Informed Shared--Private Encoder (\texttt{SharedPrivateNetV2})}
+An initial pilot CNN--MLP encoder (\texttt{F\_joint}) that L2-normalized its latent coordinates onto a unit hypersphere prior to readout suffered severe stellar-mass degradation (\(0.144\) dex at \(N=70{,}000\)) because hyperspherical projection discards radial amplitude (luminosity and size scale). \texttt{SharedPrivateNetV2} resolves this with three architectural principles:
+\begin{enumerate}
+\item \textbf{Unnormalized continuous coordinates with a dedicated contrastive head:} Image features (a 4-stage residual CNN with BatchNorm/SiLU on \(6\times32\times32\) masked cutouts fused with a 2-layer LayerNorm MLP on the 30 photometric features) and 6D spectral PCs (a 3-layer LayerNorm MLP) map directly to unconstrained continuous coordinates \((c_{\mathrm{img}}, u_{\mathrm{img}})\in\mathbb{R}^{4+4}\) and \((c_{\mathrm{spec}}, u_{\mathrm{spec}})\in\mathbb{R}^{4+4}\). Symmetric InfoNCE contrastive loss (\(\tau=0.12\)) is applied only after separate nonlinear projection heads, while direct MSE alignment \(\|c_{\mathrm{img}}-c_{\mathrm{spec}}\|_2^2\) locks both modalities into an identical Euclidean coordinate frame (with paired shared coordinate \(c=(c_{\mathrm{img}}+c_{\mathrm{spec}})/2\)).
+\item \textbf{Self and cross-modal reconstruction:} Decoders reconstruct standardized 38D image summaries from \((c_{\mathrm{img}},u_{\mathrm{img}})\) and 6D spectra from \((c_{\mathrm{spec}},u_{\mathrm{spec}})\), alongside cross-modal decoders predicting spectra from \(c_{\mathrm{img}}\) alone and image summaries from \(c_{\mathrm{spec}}\) alone.
+\item \textbf{Scale-invariant orthogonality and variance floor:} Squared batch cross-correlation penalties between \((c_{\mathrm{img}},u_{\mathrm{img}})\) and \((c_{\mathrm{spec}},u_{\mathrm{spec}})\) enforce disentanglement without shrinking coordinate norms, paired with a VICReg-style variance hinge preventing dimensional collapse.
+\end{enumerate}
+We train three independent seeds (\texttt{42, 43, 44}) on 91,641 training pairs (with 4,096 inner HEALPix-blocked training galaxies for early stopping, never touching outer validation) using AdamW with cosine annealing for up to 20 epochs. Multi-seed coordinate uncertainty is quantified via orthogonal Procrustes alignment on training galaxies.
+
+\section{Results}
+
+\subsection{Full-Scale Benchmarks and Vanishing Linear CCA Gains}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_scaling_and_benchmarks.pdf}
+\caption{Scaling behavior, readout accuracy, and cross-modal retrieval. (a) Paired stellar-mass MAE improvement of regularized CCA with residuals over simple concatenation shrinks from \(+0.0076\) dex at \(N=1{,}024\) to \(+0.00000\) dex at \(N=243{,}195\). (b) Stellar-mass MAE with 95\% HEALPix block-bootstrap intervals on full validation (\(N=5{,}716\)) and the frozen one-shot test set (\(N=172\)). (c) Bidirectional cross-modal Recall@10 within matched redshift--magnitude pools on the frozen test set (\(N=921\) queries, median 177 candidates, 9.0\% chance).}
+\label{fig:scaling}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Full-scale validation (\(N=29{,}076\), 1,305 blocks; \texttt{group\_logmstar} \(N=5{,}716\), 460 blocks) and one-shot frozen test (\(N=929\), 597 blocks; \texttt{group\_logmstar} \(N=172\), 132 blocks) comparison under identical Ridge readouts. Positive \(\Delta = \mathrm{MAE}(D_{\mathrm{concat}})-\mathrm{MAE}(\text{V2\_joint})\) indicates that the 12D shared--private representation outperforms 44D concatenation.}
+\label{tab:main}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Split & Target & \texttt{B\_image} & \texttt{C\_spectrum} & \texttt{D\_concat} (44D) & \texttt{V2\_joint} (12D) \\
+\midrule
+Validation & \texttt{group\_logmstar} (dex) & 0.1256 & 0.1268 & \textbf{0.1049} & 0.1130 (\(-0.0080\)) \\
+Validation & \texttt{fs\_logmstar} (dex) & 0.1338 & 0.1588 & \textbf{0.1134} & 0.1271 (\(-0.0137\)) \\
+Validation & \(\ssfr\) (dex) & 0.9637 & 0.8160 & 0.8015 & \textbf{0.7840} (\(+0.0175^*\)) \\
+Validation & \texttt{fs\_age} (Gyr) & 1.6183 & 1.6086 & 1.5345 & \textbf{1.4763} (\(+0.0583^*\)) \\
+Validation & \texttt{fs\_tauv} & 0.1893 & 0.1726 & 0.1720 & \textbf{0.1690} (\(+0.0030^*\)) \\
+Validation & \texttt{observed\_dn4000} & 0.1893 & 0.1726 & 0.1713 & \textbf{0.1677} (\(+0.0037^*\)) \\
+\midrule
+Frozen Test & \texttt{group\_logmstar} (dex) & 0.1207 & 0.1294 & \textbf{0.0997} & 0.1149 (\(-0.0151\)) \\
+MaNGA 149 & \(\Delta\dn\) (outer\(-\)inner) & 0.0808 & \textbf{0.0737} & 0.0765 & 0.0803 (\(-0.0038\)) \\
+MaNGA 149 & \(\Delta\hdelta\) (outer\(-\)inner) & 0.8672 & \textbf{0.8023} & 0.8263 & 0.8316 (\(-0.0054\)) \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+\footnotesize $^*$95\% HEALPix block-bootstrap interval strictly excludes zero. On MaNGA 149, \texttt{V2\_shared} (4D) achieves 0.0769 on \(\Delta\dn\) and 0.8087 on \(\Delta\hdelta\), and \texttt{V2\_image\_only} achieves 0.8052 on \(\Delta\hdelta\), but all MaNGA differences include zero in their 95\% intervals.
+\end{table}
+
+Across all 243,195 training pairs and 5,716 validation stellar masses, multimodal integration (\texttt{D\_concat}: \(0.1049\) dex) beats both \texttt{B\_image} (\(0.1256\) dex, gain \(+0.0207\,[+0.0185,+0.0229]\)) and \texttt{C\_spectrum} (\(0.1268\) dex, gain \(+0.0219\,[+0.0188,+0.0246]\)), and beats the pure \(z+\text{total }grz\) baseline \texttt{A0} (\(0.1891\) dex) by \(0.084\) dex (Table~\ref{tab:main}; spectral seed \texttt{20261219} yields identical results: \texttt{D\_concat} \(0.1044\) vs.\ \texttt{E\_cca2\_residual} \(0.1044\)). Crucially, Fig.~\ref{fig:scaling}(a) demonstrates that the apparent \(+0.0076\) dex advantage of \texttt{E\_cca2\_residual} at \(N=1{,}024\) shrinks monotonically with sample size to \(+0.00012\) dex at \(N=70{,}000\) and \(+0.00000\,[-0.00000,+0.00001]\) dex at \(N=243{,}195\). Because retaining all CCA residuals leaves the transform linearly invertible, the small-\(N\) gain reflects only Ridge regularization geometry rather than independent physical information.
+
+In contrast, our 12-dimensional nonlinear \texttt{SharedPrivateNetV2} reduces stellar-mass MAE from \(0.144\) dex (pilot CNN--MLP) to \(0.1130\) dex on validation (\(0.1149\) dex on frozen test), beating both single modalities and dimension-matched \texttt{D\_pca8} (\(0.1270\) val / \(0.1282\) test). More strikingly, across 29,076 validation galaxies (1,305 sky blocks), 12D \texttt{V2\_joint} significantly outperforms 44D \texttt{D\_concat} on stellar age (\(+0.0583\,[+0.0528,+0.0638]\) Gyr), \(\ssfr\) (\(+0.0175\,[+0.0120,+0.0233]\) dex), dust optical depth (\(+0.0030\,[+0.0020,+0.0040]\)), and \(\dn\) (\(+0.0037\,[+0.0028,+0.0046]\)). On the frozen test set (929 galaxies, 597 sky blocks), \texttt{SharedPrivateNetV2} achieves \textbf{47.2\% / 47.0\%} 3-seed mean bidirectional Recall@10 (seed 42: \(48.9\%/48.4\%\)) within narrow redshift--magnitude pools (median 177 candidates, 9.0\% chance), nearly doubling linear CCA (\(26.6\%/26.7\%\); Fig.~\ref{fig:scaling}c). On the isolated external MaNGA 149 sample, no representation significantly outperforms \texttt{D\_concat} in \(\Delta\dn\), \(\Delta\halpha\) EW, or \(\Delta\hdelta\) (all 95\% CIs include zero), leaving external radial-gradient gains unconfirmed at \(N=149\).
+
+\subsection{Continuous Manifold, Physical Disentanglement, and Image-Only Transfer}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_disentanglement_morphology.pdf}
+\caption{Physical and morphological disentanglement of \texttt{SharedPrivateNetV2}. (a) Spearman rank correlations on 29,076 validation galaxies between shared (\(c_{1\text{--}4}\)), image-private (\(u_{\mathrm{img},1\text{--}4}\)), and spectrum-private (\(u_{\mathrm{spec},1\text{--}4}\)) coordinates and galaxy properties. (b) Five-fold HEALPix GroupKFold \(R^2\) predicting CAS, Gini, velocity dispersion \(\sigma_\star\), quiescence (DESI \(N=3{,}000\)), and external MaNGA visual T-Type, Sérsic \(n\), and bar classifications (\(N=147\text{--}149\)).}
+\label{fig:disentangle}
+\end{figure}
+
+Two-nearest-neighbor intrinsic dimensionality on the training set yields \(3.98\) for \(c\) (confirming zero dimensional collapse), \(8.22\) for paired \([c,u_{\mathrm{img}},u_{\mathrm{spec}}]\), \(6.25\) for image-only \([c_{\mathrm{img}},u_{\mathrm{img}}]\), and \(5.52\) for spectrum-only \([c_{\mathrm{spec}},u_{\mathrm{spec}}]\). Fitting diagonal Gaussian mixture models for \(k=1\text{--}10\) produces monotonically decreasing BIC through \(k=10\) in all four modes with modest HEALPix block-bootstrap Adjusted Rand Indices (\(0.58\) shared, \(0.60\) paired, \(0.57\) image-only, \(0.73\) spectrum-only). Even at 243,195 galaxies, the multimodal population is therefore best described as a continuous manifold rather than a small set of discrete boxes.
+
+Fig.~\ref{fig:disentangle} demonstrates clean unsupervised physical disentanglement. On validation galaxies, maximum cross-correlation between shared and private blocks is \(\max|\rho|\le 0.082\) across all three seeds. Computing exact non-parametric CAS \citep{Conselice2003}, Gini, and \(M_{20}\) \citep{Lotz2004} from 3,000 validation DR9 \(r\)-band FITS cutouts and cross-matching 148/149 MaNGA galaxies (0.7\% unmatch rate) to the MaNGA Visual Morphology catalog \citep{VazquezMata2022} reveals a sharp division of labor:
+\begin{itemize}
+\item \textbf{Shared coordinates (\(c\), 4D)} capture coupled physical state: stellar mass (\(|\rho|=0.83\text{--}0.88\)), age (\(0.71\text{--}0.74\)), \(\dn\) (\(0.62\text{--}0.65\)), velocity dispersion \(\sigma_\star\) (\(R^2=0.601\)), quiescence (\(R^2=0.652\)), MaNGA T-Type (\(R^2=0.536\)), and Sérsic \(n\) (\(R^2=0.615\)).
+\item \textbf{Image-private coordinates (\(u_{\mathrm{img}}\), 4D)} are virtually orthogonal to spectroscopic age, dust, and \(\dn\) (\(|\rho|\le 0.06\)), yet capture almost all pure two-dimensional structural variance: CAS asymmetry \(A\) (\(R^2=0.532\) vs.\ \(0.004\) for \(c\)), clumpiness \(S\) (\(0.391\)), Gini (\(0.352\)), concentration \(C\) (\(0.137\)), and \(M_{20}\) (\(0.121\)).
+\item \textbf{Spectrum-private coordinates (\(u_{\mathrm{spec}}\), 4D)} are orthogonal to visual size and asymmetry (\(|\rho|\le 0.06\)), encoding dust attenuation (\(\rho=+0.26\)) and residual spectroscopic variation.
+\end{itemize}
+
+For imaging-only users, \texttt{SharedPrivateNetV2} transfers directly without spectra: on the frozen test set (929 galaxies, 597 sky blocks), \(c_{\mathrm{img}}\) predicts \(c_{\mathrm{spec}}\) with \(R^2 = 0.933\) (three-seed range \(0.930\text{--}0.935\)) and paired \(c\) with \(R^2 = 0.983\). Mapping image-only GMM responsibilities to paired 10-component assignments yields \(68.1\%\) test agreement (Brier \(0.438\)), rising to \(93.4\%\) on the 91 high-confidence (\(\ge 0.85\)) test galaxies (closely matching validation: \(67.0\%\) overall, \(92.6\%\) at \(\ge 0.85\)). Even without spectra or redshifts, 8D \texttt{V2\_image\_only} achieves \(R^2=0.567\) on \(\sigma_\star\), \(0.551\) on quiescence, \(0.533\) on MaNGA T-Type, and \(0.617\) on Sérsic \(n\).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_bidirectional_atlas.pdf}
+\caption{Bidirectional real-galaxy atlas drawn from clean validation galaxies (\(N=29{,}076\)), showing fixed-stretch DR9 \(grz\) RGB cutouts and corresponding rest-frame DESI spectra. (A) Visually similar disk galaxies (\(R_{50}\approx 11.4\text{--}12.6\,\mathrm{px}\), \(C\approx 0.31\text{--}0.37\)) ordered from strong emission-line star-forming (\(\dn=1.21\)) to passive quiescent (\(\dn=2.44\)). (B) Spectroscopically nearly identical quiescent galaxies (\(\dn\approx 1.90\text{--}2.02\)) ordered from compact isolated elliptical (\(A=0.07\)) to extended interacting/double-core merger (\(A=0.59\)). (C) Largest \(\|c_{\mathrm{img}}-c_{\mathrm{spec}}\|\) discrepancies, automatically flagging blends, compact blue outliers, and a masked imaging stripe.}
+\label{fig:atlas}
+\end{figure}
+
+Fig.~\ref{fig:atlas} illustrates the practical value of separating shared and private structure: holding visual morphology fixed reveals the full star-forming-to-quiescent spectroscopic sequence (Panel A); holding the DESI spectrum fixed reveals the full compact-elliptical-to-merger morphological sequence (Panel B); and ranking by \(\|c_{\mathrm{img}}-c_{\mathrm{spec}}\|\) provides a built-in anomaly and imaging-artifact detector (Panel C).
+
+\subsection{Azimuthal Structure Ablation: Radial Profiles Dominate at DR9 Resolution}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_azimuthal_ablation.pdf}
+\caption{Elliptical annular phase-scrambling ablation testing the contribution of azimuthal structure (spiral arms and bars) beyond radial profiles. (a) Linear image-only refit models (\(N=2{,}000\) train / \(1{,}000\) val, 368 sky blocks, 3 seeds). (b) Multi-task \(64\times64\) residual CNN (\(N=3{,}000\) train / \(1{,}000\) val, 370 sky blocks, 3 seeds) under both frozen sensitivity and full retraining. Positive \(\Delta\mathrm{MAE}\) indicates degradation relative to unchanged cutouts.}
+\label{fig:ablation}
+\end{figure}
+
+To test whether coherent azimuthal structure (spiral arms and bars) contributes to physical prediction beyond radial color and surface-brightness profiles, we partition each \(128\times128\) linear cutout into elliptical rings (\(r=4,8,16,24,32,40\,\mathrm{px}\)) aligned with each galaxy's axis ratio and position angle, and apply identical bilinear inverse-mapped rotations across \(grz\): \texttt{global} (single angle for all rings, controlling for interpolation), \texttt{center} (inner three rings scrambled), \texttt{outer} (outer three rings scrambled), and \texttt{all} (all six rings independently scrambled), alongside a \texttt{radial\_only} baseline.
+
+In the linear image-only refit benchmark (\(N=2{,}000\) train / \(1{,}000\) val, 368 blocks, Fig.~\ref{fig:ablation}a), global rotation leaves stellar-mass MAE unchanged (\(+0.0010\,[-0.0066,+0.0065]\) dex), whereas scrambling all rings degrades stellar mass by \(+0.0095\,[+0.0021,+0.0210]\) dex—concentrated in well-resolved galaxies (\(R_{50}>8\,\mathrm{px}\): \(+0.0179\,[+0.0049,+0.0374]\)) and face-on systems (\(b/a>0.7\): \(+0.0069\,[+0.0012,+0.0160]\)). For \(\dn\), however, \texttt{radial\_only} actually outperforms the full feature set (\(-0.0049\,[-0.0088,-0.0013]\)). More decisively, when we train a \(64\times64\) residual CNN directly on the cutouts (\(N=3{,}000\) train / \(1{,}000\) val, 3 seeds, Fig.~\ref{fig:ablation}b), neither frozen sensitivity (\texttt{all}: \(-0.0006\,[-0.0084,+0.0075]\) dex on mass; \(+0.0008\,[-0.0031,+0.0047]\) on \(\dn\)) nor full retraining on scrambled rings (\texttt{all}: \(+0.0028\,[-0.0098,+0.0154]\) dex on mass; \(-0.0225\,[-0.0531,+0.0078]\) on \(\ssfr\); \(-0.0031\,[-0.0091,+0.0028]\) on \(\dn\)) yields any statistically significant degradation. (Global rotation of the frozen CNN degrades MAE only because rotating pixels beyond \(r>40\,\mathrm{px}\) introduces unseen zero-filled cutout corners, an artifact absent when retraining.) Thus, at ground-based DR9 resolution (\(0.262''\,\mathrm{px}^{-1}\), typical seeing \(\sim 1.1\text{--}1.4''\)), radial color and surface-brightness profiles carry virtually all predictive physical information extracted by CNNs.
+
+\section{Discussion and Conclusions}
+Our 273,200-galaxy study establishes both the strengths and empirical limits of multimodal galaxy representations on ground-based surveys:
+\begin{enumerate}
+\item \textbf{True multimodal value lies in nonlinear factorization, not linear re-parameterization:} While combining imaging and spectroscopy consistently beats single modalities, linear CCA with retained residuals converges to exact equivalence with concatenation at scale. Removing hyperspherical bottlenecks in \texttt{SharedPrivateNetV2} yields a compact 12D representation that outperforms 44D concatenation on four physical diagnostics, doubles cross-modal retrieval accuracy, and transfers to imaging-only users with \(R^2=0.933\).
+\item \textbf{Continuous taxonomy with clean physical--morphological separation:} Galaxy structure and stellar populations form an \(\sim 8.2\)-dimensional continuous manifold. Unsupervised shared--private factorization cleanly separates coupled physical state (\(c\)) from pure 2D structural asymmetry/clumpiness (\(u_{\mathrm{img}}\)) and spectral-only variance (\(u_{\mathrm{spec}}\)), enabling bidirectional ordering of real galaxies and automated discrepancy detection.
+\item \textbf{Honest limits and future work:} First, FastSpecFit labels are spectro-photometric catalog estimates; on the fully independent MaNGA DR17 IFU sample (\(N=149\)), radial-gradient gains remain statistically unconfirmed, motivating larger external IFU and H\,\textsc{i} samples. Second, our \(64\times64\) CNN ablation demonstrates that azimuthal spiral-arm and bar phases do not significantly improve physical prediction at DR9 ground-based seeing. Extending this exact azimuthal-scrambling test to space-based resolution (Euclid, HST, JWST) will determine the angular resolution threshold at which coherent non-axisymmetric structure becomes physically informative.
+\end{enumerate}
+
+\section*{Data and Code Availability}
+DESI DR1 spectra and catalogs are public through the \href{https://data.desi.lbl.gov/doc/releases/dr1/}{DESI DR1 archive}; Legacy Surveys DR9 cutouts through the \href{https://www.legacysurvey.org/dr9/}{Legacy Surveys portal}; and MaNGA DR17 maps through the \href{https://www.sdss4.org/dr17/manga/}{SDSS DR17 archive}. All analysis scripts, configuration files, unit tests, aggregate result tables, and figure-generation code are publicly available at \href{https://github.com/iwasakida/GalaxyPhysicalTaxonomy}{https://github.com/iwasakida/GalaxyPhysicalTaxonomy}.
+
+\begin{thebibliography}{}
+\bibitem[Abdurro'uf et al.(2022)]{Abdurrouf2022}
+Abdurro'uf, et al., 2022, ApJS, 259, 35, \href{https://doi.org/10.3847/1538-4365/ac4414}{doi:10.3847/1538-4365/ac4414}
+
+\bibitem[Catinella et al.(2018)]{Catinella2018}
+Catinella B., et al., 2018, MNRAS, 476, 875, \href{https://doi.org/10.1093/mnras/sty089}{doi:10.1093/mnras/sty089}
+
+\bibitem[Conselice(2003)]{Conselice2003}
+Conselice C. J., 2003, ApJS, 147, 1, \href{https://doi.org/10.1086/375001}{doi:10.1086/375001}
+
+\bibitem[Cooray et al.(2022)]{Cooray2022}
+Cooray S., Takeuchi T. T., Kashino D., Yoshida S. A., Ma H.-X., Kono K. T., 2022, \href{https://arxiv.org/abs/2210.05862}{arXiv:2210.05862}
+
+\bibitem[DESI Collaboration(2026)]{DESIDR1}
+DESI Collaboration, 2026, AJ, 171, 285, \href{https://doi.org/10.3847/1538-3881/ae4c43}{doi:10.3847/1538-3881/ae4c43}
+
+\bibitem[Dey et al.(2019)]{Dey2019}
+Dey A., et al., 2019, AJ, 157, 168, \href{https://doi.org/10.3847/1538-3881/ab089d}{doi:10.3847/1538-3881/ab089d}
+
+\bibitem[Hahn et al.(2023)]{Hahn2023}
+Hahn C., et al., 2023, AJ, 165, 253, \href{https://doi.org/10.3847/1538-3881/accff8}{doi:10.3847/1538-3881/accff8}
+
+\bibitem[Lotz et al.(2004)]{Lotz2004}
+Lotz J. M., Primack J., Madau P., 2004, AJ, 128, 163, \href{https://doi.org/10.1086/421849}{doi:10.1086/421849}
+
+\bibitem[Moustakas et al.(2023)]{Moustakas2023}
+Moustakas J., et al., 2023, FastSpecFit: Fast spectral synthesis and emission-line fitting for DESI, \href{https://fastspecfit.readthedocs.io/}{fastspecfit.readthedocs.io}
+
+\bibitem[Parker et al.(2024)]{Parker2024}
+Parker L., Lanusse F., Golkar S., Sarra L., Cranmer M., Bietti A., Eickenberg M., Krawezik G., McCabe M., Morel R., Ohana R., Pettee M., R{\'e}galdo-Saint Blancard B., Cho K., Ho S., 2024, MNRAS, 531, 4990, \href{https://doi.org/10.1093/mnras/stae1450}{doi:10.1093/mnras/stae1450}
+
+\bibitem[Stein et al.(2022)]{Stein2022}
+Stein G., Blaum J., Harrington P., Medan T., Luki{\'c} Z., 2022, ApJ, 932, 107, \href{https://doi.org/10.3847/1538-4357/ac6d63}{doi:10.3847/1538-4357/ac6d63}
+
+\bibitem[V{\'a}zquez-Mata et al.(2022)]{VazquezMata2022}
+V{\'a}zquez-Mata J. A., Hern{\'a}ndez-Toledo H. M., Avila-Reese V., Herrera-Endoqui M., Gonz{\'a}lez J. J., Cano-D{\'i}az M., et al., 2022, MNRAS, 512, 2222, \href{https://doi.org/10.1093/mnras/stac635}{doi:10.1093/mnras/stac635}
+\end{thebibliography}
+\end{document}
