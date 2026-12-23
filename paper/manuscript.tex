@@ -117,7 +117,7 @@ In contrast, our 12-dimensional nonlinear \texttt{SharedPrivateNetV2} reduces st
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig2_disentanglement_morphology.pdf}
-\caption{Physical and morphological disentanglement of \texttt{SharedPrivateNetV2}. (a) Spearman rank correlations on 29,076 validation galaxies between shared (\(c_{1\text{--}4}\)), image-private (\(u_{\mathrm{img},1\text{--}4}\)), and spectrum-private (\(u_{\mathrm{spec},1\text{--}4}\)) coordinates and galaxy properties. (b) Five-fold HEALPix GroupKFold \(R^2\) predicting CAS, Gini, velocity dispersion \(\sigma_\star\), quiescence (DESI \(N=3{,}000\)), and external MaNGA visual T-Type, Sérsic \(n\), and bar classifications (\(N=147\text{--}149\)).}
+\caption{Manifold structure, physical--morphological disentanglement, and image-only transfer of \texttt{SharedPrivateNetV2} (layout following \citealt{Cooray2022,Uchida2025}). (a--d) Binned-median maps of stellar mass, sSFR, \(\dn\), and \(r\)-band asymmetry \(A_r\) across the orthogonal shared PC1 (\(c\)) versus image-private PC1 (\(u_{\mathrm{img}}\)) plane on 29,076 validation galaxies (bins with \(\ge 8\) galaxies). Physical state varies horizontally along \(c\), while two-dimensional asymmetry varies vertically along \(u_{\mathrm{img}}\). (e) Five-fold HEALPix GroupKFold \(R^2\) predicting CAS, Gini, velocity dispersion \(\sigma_\star\), quiescence (DESI \(N=3{,}000\)), and external MaNGA visual T-Type, Sérsic \(n\), and bar scores (\(N=147\text{--}149\)). (f) Image-only cluster transfer calibration on validation (29,076) and frozen test (929) galaxies.}
 \label{fig:disentangle}
 \end{figure}
 
@@ -197,6 +197,9 @@ Parker L., Lanusse F., Golkar S., Sarra L., Cranmer M., Bietti A., Eickenberg M.
 
 \bibitem[Stein et al.(2022)]{Stein2022}
 Stein G., Blaum J., Harrington P., Medan T., Luki{\'c} Z., 2022, ApJ, 932, 107, \href{https://doi.org/10.3847/1538-4357/ac6d63}{doi:10.3847/1538-4357/ac6d63}
+
+\bibitem[Uchida et al.(2025)]{Uchida2025}
+Uchida S. S., Cooray S., Nishizawa A. J., Takeuchi T. T., Behroozi P., 2025, \href{https://arxiv.org/abs/2505.06815}{arXiv:2505.06815}
 
 \bibitem[V{\'a}zquez-Mata et al.(2022)]{VazquezMata2022}
 V{\'a}zquez-Mata J. A., Hern{\'a}ndez-Toledo H. M., Avila-Reese V., Herrera-Endoqui M., Gonz{\'a}lez J. J., Cano-D{\'i}az M., et al., 2022, MNRAS, 512, 2222, \href{https://doi.org/10.1093/mnras/stac635}{doi:10.1093/mnras/stac635}
