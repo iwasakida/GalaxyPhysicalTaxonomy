@@ -395,7 +395,7 @@ def make_fig4(tdir: Path, fdir: Path):
     lin = pd.read_csv(tdir / "ablation_linear_summary.csv")
     cnn = pd.read_csv(tdir / "ablation_cnn64_summary.csv")
 
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.75), layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.15), sharex=True, layout="constrained")
 
     # (a) Linear image-only refit
     ax = axes[0]
@@ -425,7 +425,7 @@ def make_fig4(tdir: Path, fdir: Path):
     ax.set_ylim(len(variants) - 0.45, -0.82)
     ax.set_xlabel(r"$\Delta\mathrm{MAE}$ vs. original (positive = worse)")
     ax.xaxis.set_major_locator(MaxNLocator(4))
-    ax.legend(loc="lower right", fontsize=7.2, handletextpad=0.3)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=2, fontsize=7.2)
     fs.tag(ax, "a", "Linear image-only")
 
     # (b) 64x64 Residual CNN ablation
@@ -455,7 +455,7 @@ def make_fig4(tdir: Path, fdir: Path):
     ax.set_ylim(len(c_items) - 0.45, -0.82)
     ax.set_xlabel(r"$\Delta\mathrm{MAE}$ vs. original CNN (positive = worse)")
     ax.xaxis.set_major_locator(MaxNLocator(4))
-    ax.legend(loc="lower left", fontsize=7.2, handletextpad=0.3)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=2, fontsize=7.2)
     fs.tag(ax, "b", r"$64\times64$ CNN (3 seeds)", loc="tr")
 
     fs.save_pdf(fig, fdir / "fig4_azimuthal_ablation.pdf")
