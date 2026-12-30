@@ -87,7 +87,7 @@ We train three independent seeds (\texttt{42, 43, 44}) on 91,641 training pairs 
 
 \begin{table}[t]
 \centering
-\caption{Full-scale validation (\(N=29{,}076\), 1,305 blocks; \texttt{group\_logmstar} \(N=5{,}716\), 460 blocks) and one-shot frozen test (\(N=929\), 597 blocks; \texttt{group\_logmstar} \(N=172\), 132 blocks) comparison under identical Ridge readouts. Positive \(\Delta = \mathrm{MAE}(D_{\mathrm{concat}})-\mathrm{MAE}(\text{V2\_joint})\) indicates that the 12D shared--private representation outperforms 44D concatenation.}
+\caption{Full-scale validation (\(N=29{,}076\), 1,305 blocks; \texttt{group\_logmstar} \(N=5{,}716\), 460 blocks) and one-shot frozen test (\(N=929\), 597 blocks; \texttt{group\_logmstar} \(N=172\), 132 blocks) comparison under identical Ridge readouts. The sSFR and break measurements are available for 28,960 and 28,717 validation galaxies, respectively. Positive \(\Delta = \mathrm{MAE}(D_{\mathrm{concat}})-\mathrm{MAE}(\text{V2\_joint})\) indicates that the 12D shared--private representation outperforms 44D concatenation.}
 \label{tab:main}
 \small
 \begin{tabular}{llrrrr}
@@ -98,10 +98,10 @@ Validation & \texttt{group\_logmstar} (dex) & 0.1256 & 0.1268 & \textbf{0.1049} 
 Validation & \texttt{fs\_logmstar} (dex) & 0.1338 & 0.1588 & \textbf{0.1134} & 0.1271 (\(-0.0137\)) \\
 Validation & \(\ssfr\) (dex) & 0.9637 & 0.8160 & 0.8015 & \textbf{0.7840} (\(+0.0175^*\)) \\
 Validation & \texttt{fs\_age} (Gyr) & 1.6183 & 1.6086 & 1.5345 & \textbf{1.4763} (\(+0.0583^*\)) \\
-Validation & \texttt{fs\_tauv} & 0.1893 & 0.1726 & 0.1720 & \textbf{0.1690} (\(+0.0030^*\)) \\
+Validation & \texttt{fs\_tauv} & 0.1956 & 0.1783 & 0.1720 & \textbf{0.1690} (\(+0.0030^*\)) \\
 Validation & \texttt{observed\_dn4000} & 0.1893 & 0.1726 & 0.1713 & \textbf{0.1677} (\(+0.0037^*\)) \\
 \midrule
-Frozen Test & \texttt{group\_logmstar} (dex) & 0.1207 & 0.1294 & \textbf{0.0997} & 0.1149 (\(-0.0151\)) \\
+Frozen Test & \texttt{group\_logmstar} (dex) & 0.1207 & 0.1294 & \textbf{0.0997} & 0.1148 (\(-0.0151\)) \\
 MaNGA 149 & \(\Delta\dn\) (outer\(-\)inner) & 0.0808 & \textbf{0.0737} & 0.0765 & 0.0803 (\(-0.0038\)) \\
 MaNGA 149 & \(\Delta\hdelta\) (outer\(-\)inner) & 0.8672 & \textbf{0.8023} & 0.8263 & 0.8316 (\(-0.0054\)) \\
 \bottomrule
@@ -112,7 +112,7 @@ MaNGA 149 & \(\Delta\hdelta\) (outer\(-\)inner) & 0.8672 & \textbf{0.8023} & 0.8
 
 Across all 243,195 training pairs and 5,716 validation stellar masses, multimodal integration (\texttt{D\_concat}: \(0.1049\) dex) beats both \texttt{B\_image} (\(0.1256\) dex, gain \(+0.0207\,[+0.0185,+0.0229]\)) and \texttt{C\_spectrum} (\(0.1268\) dex, gain \(+0.0219\,[+0.0188,+0.0246]\)), and beats the pure \(z+\text{total }grz\) baseline \texttt{A0} (\(0.1891\) dex) by \(0.084\) dex (Table~\ref{tab:main}; spectral seed \texttt{20261219} yields identical results: \texttt{D\_concat} \(0.1044\) vs.\ \texttt{E\_cca2\_residual} \(0.1044\)). Crucially, Fig.~\ref{fig:scaling}(a) demonstrates that the apparent \(+0.0076\) dex advantage of \texttt{E\_cca2\_residual} at \(N=1{,}024\) shrinks monotonically with sample size to \(+0.00012\) dex at \(N=70{,}000\) and \(+0.00000\,[-0.00000,+0.00001]\) dex at \(N=243{,}195\). Because retaining all CCA residuals leaves the transform linearly invertible, the small-\(N\) gain reflects only Ridge regularization geometry rather than independent physical information.
 
-In contrast, our 12-dimensional nonlinear \texttt{SharedPrivateNetV2} reduces stellar-mass MAE from \(0.144\) dex (pilot CNN--MLP) to \(0.1130\) dex on validation (\(0.1149\) dex on frozen test), beating both single modalities and dimension-matched \texttt{D\_pca8} (\(0.1270\) val / \(0.1282\) test). More strikingly, across 29,076 validation galaxies (1,305 sky blocks), 12D \texttt{V2\_joint} significantly outperforms 44D \texttt{D\_concat} on stellar age (\(+0.0583\,[+0.0528,+0.0638]\) Gyr), \(\ssfr\) (\(+0.0175\,[+0.0120,+0.0233]\) dex), dust optical depth (\(+0.0030\,[+0.0020,+0.0040]\)), and \(\dn\) (\(+0.0037\,[+0.0028,+0.0046]\)). On the frozen test set (929 galaxies, 597 sky blocks), \texttt{SharedPrivateNetV2} achieves \textbf{47.2\% / 47.0\%} 3-seed mean bidirectional Recall@10 (seed 42: \(48.9\%/48.4\%\)) within narrow redshift--magnitude pools (median 177 candidates, 9.0\% chance), nearly doubling linear CCA (\(26.6\%/26.7\%\); Fig.~\ref{fig:scaling}c). On the isolated external MaNGA 149 sample, no representation significantly outperforms \texttt{D\_concat} in \(\Delta\dn\), \(\Delta\halpha\) EW, or \(\Delta\hdelta\) (all 95\% CIs include zero), leaving external radial-gradient gains unconfirmed at \(N=149\).
+In contrast, our 12-dimensional nonlinear \texttt{SharedPrivateNetV2} reduces stellar-mass MAE from \(0.144\) dex (pilot CNN--MLP) to \(0.1130\) dex on validation (\(0.1148\) dex on frozen test), beating both single modalities and dimension-matched \texttt{D\_pca8} (\(0.1270\) val / \(0.1282\) test). More strikingly, across 29,076 validation galaxies (1,305 sky blocks), 12D \texttt{V2\_joint} significantly outperforms 44D \texttt{D\_concat} on stellar age (\(+0.0583\,[+0.0528,+0.0638]\) Gyr), \(\ssfr\) (\(+0.0175\,[+0.0120,+0.0233]\) dex), dust optical depth (\(+0.0030\,[+0.0020,+0.0040]\)), and \(\dn\) (\(+0.0037\,[+0.0028,+0.0046]\)). On the frozen test set (929 galaxies, 597 sky blocks), \texttt{SharedPrivateNetV2} achieves \textbf{47.2\% / 47.0\%} 3-seed mean bidirectional Recall@10 (seed 42: \(48.9\%/48.4\%\)) within narrow redshift--magnitude pools (median 177 candidates, 9.0\% chance), nearly doubling linear CCA (\(26.6\%/26.7\%\); Fig.~\ref{fig:scaling}c). On the isolated external MaNGA 149 sample, no representation significantly outperforms \texttt{D\_concat} in \(\Delta\dn\), \(\Delta\halpha\) EW, or \(\Delta\hdelta\) (all 95\% CIs include zero), leaving external radial-gradient gains unconfirmed at \(N=149\).
 
 \subsection{Continuous Manifold, Physical Disentanglement, and Image-Only Transfer}
 \begin{figure}[t]
@@ -157,7 +157,7 @@ In the linear image-only refit benchmark (\(N=2{,}000\) train / \(1{,}000\) val,
 \section{Discussion and Conclusions}
 Our 273,200-galaxy study establishes both the strengths and empirical limits of multimodal galaxy representations on ground-based surveys:
 \begin{enumerate}
-\item \textbf{Performance depends on the target.} The 12D representation improves four validation diagnostics and cross-modal retrieval. For group-catalog stellar masses on the frozen test subset, concatenation has the smaller error (0.0997 versus 0.1149 dex).
+\item \textbf{Performance depends on the target.} The 12D representation improves four validation diagnostics and cross-modal retrieval. For group-catalog stellar masses on the frozen test subset, concatenation has the smaller error (0.0997 versus 0.1148 dex).
 \item \textbf{Coordinate associations.} The estimated intrinsic dimension of the paired representation is 8.22. Shared coordinates predict stellar population indicators, while image-private coordinates predict asymmetry and clumpiness. These associations characterize the fitted representation.
 \item \textbf{Limits of the comparisons.} On the original external MaNGA sample (149 galaxies), uncertainty intervals for improvements in radial-gradient readout include zero. Of these galaxies, 131 contributed spectra to VAE training. At DR9 resolution, scrambling all rings raised stellar-mass error in the linear model. For the retrained CNN the mean change was $+0.0028$ dex and the seed-averaged interval endpoints bracketed zero.
 \end{enumerate}
