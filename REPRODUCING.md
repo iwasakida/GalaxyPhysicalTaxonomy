@@ -1,5 +1,7 @@
 # Reproducing GalaxyPhysicalTaxonomy
 
+For the [MaNGA draft](paper/radial-histories/README.md), follow section 1 below and then the linked instructions. The remaining sections concern DESI.
+
 ## 1. Environment & Tests
 
 Install [uv](https://docs.astral.sh/uv/) and Python 3.12:
@@ -7,10 +9,12 @@ Install [uv](https://docs.astral.sh/uv/) and Python 3.12:
 ```sh
 uv venv --python 3.12
 uv pip sync requirements.txt
+# Only the full test suite and spectral refits need these external libraries (~34 MB).
+.venv/bin/python scripts/73_fetch_synthesis.py
 HOME=/tmp MPLCONFIGDIR=/tmp .venv/bin/python -m pytest -q
 ```
 
-All 14 unit tests cover coordinate/angular matching, int64 TARGETID preservation, WCS quality gates, mask-aware block pooling, regularized CCA, H I censoring bounds, annular phase-scrambling conservation, database indexing, and `SharedPrivateNetV2` forward/loss checks.
+The 31 tests cover radial histories, mock recovery, coordinate/angular matching, int64 TARGETID preservation, WCS quality gates, mask-aware block pooling, regularized CCA, H I censoring bounds, annular phase-scrambling conservation, database indexing, and `SharedPrivateNetV2` forward/loss checks.
 
 ## 2. Rebuild the Manuscript PDF
 

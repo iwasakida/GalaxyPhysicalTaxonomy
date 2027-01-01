@@ -1,46 +1,49 @@
 # GalaxyPhysicalTaxonomy — ハッブル系列を超えて
 
-**273,000 天体の DESI DR1 BGS 分光と Legacy Surveys DR9 画像による共有・固有マルチモーダル表現**
-
 [English](README.md) | **日本語 (Japanese)**
 
-> **論文へのクイックアクセス:** [**論文 PDF を開く (`paper/manuscript.pdf`)**](paper/manuscript.pdf) · [LaTeX 原稿 (`paper/manuscript.tex`)](paper/manuscript.tex) · [図表一覧 (`paper/README.md`)](paper/README.md) · [再現手順 (`REPRODUCING.md`)](REPRODUCING.md)
+> **DESIの画像・分光表現** · [論文PDF](paper/manuscript.pdf) · [LaTeX](paper/manuscript.tex) · [図表](paper/README.md) · [再現手順](REPRODUCING.md)
+>
+> **MaNGAの半径別星形成履歴** · [英語草稿PDF](paper/radial-histories/manuscript.pdf) · [LaTeX](paper/radial-histories/manuscript.tex) · [日本語の結果](runs/scale-v1/sfh_controls/REPORT.md) · [再現手順](paper/radial-histories/README.ja.md)
 
-![Legacy Surveys DR9 grz 画像と DESI DR1 可視光スペクトルの双方向実銀河アトラス](paper/figures/fig3_bidirectional_atlas.png)
+![DESIの検証用銀河で画像からスペクトル、スペクトルから画像を検索した例](paper/figures/fig3_bidirectional_atlas.png)
 
----
-
-## 使用データ
-
-- **DESI DR1 BGS 分光 × Legacy Surveys DR9 線形画像ペア**：近傍銀河 **273,200 天体**（$0.03 \le z < 0.15$）について、DESI 分光 VAE の 6 次元潜在座標と DR9 $grz$ 線形フラックス FITS 画像（$128\times 128$, $0.262''/\mathrm{px}$）を統合。絶対光度・色を保つグローバル $\operatorname{arcsinh}$ 変換と厳格な品質ゲート（WCS ずれ $\le 0.25\,\mathrm{px}$、欠損 $\le 3\%$）を適用。
-- **空域非重複 HEALPix 分割**：学習 **243,195**・検証 **29,076**（1,305 空域ブロック）・事前登録済み一回限り凍結テスト **929** 銀河（597 未知空域ブロック、ID・空域重複ゼロ）。
-- **物理量・形態・外部ベンチマーク**：DESI DR1 BGS 群カタログ恒星質量（`group_logmstar`：学習 48,282 / 検証 5,716 / テスト 172）、FastSpecFit v4.0 物理量（$N=29,076$）、DR9 $r$-band FITS からの CAS / Gini / $M_{20}$ 非パラメトリック形態（$N=3,000$）、および完全分離した外部 **MaNGA DR17 IFU** 標本（**149** 銀河・57 空域/群ブロック、MaNGA Visual Morphology 照合）。
-
-## 手法
-
-- **物理情報付き共有–固有分解モデル（`SharedPrivateNetV2`）**：4 段残差 CNN（$6\times 32\times 32$ マスク付き画像）＋測光 MLP と 3 層分光 MLP の 2 分岐エンコーダにより、各銀河を無制約の連続座標へ分解：
-  - **共有座標（`c`, 4 次元）**：画像と分光に共通して現れる物理状態。
-  - **画像固有座標（`u_img`, 4 次元）**：分光と直交する純粋な 2 次元形態構造。
-  - **分光固有座標（`u_spec`, 4 次元）**：見た目と直交する分光固有の変動。
-- **スケール保存型アライメント**：対照学習（InfoNCE）を独立射影ヘッド後にのみ適用し、共有座標自体は直接 MSE 整列 $\|c_{\mathrm{img}}-c_{\mathrm{spec}}\|_2^2$・自己/クロスモーダル再構成・スケール不変直交ペナルティ・VICReg 分散下限で学習（超球面正規化による光度スケール消失を回避）。
-- **公平評価と方位角アブレーション**：全手法を同一の学習済み Ridge 回帰（$\alpha=10$）と 2,000 回 HEALPix ブロックブートストラップで評価。さらに $64\times 64$ 残差 CNN 上で楕円リング位相スクランブリング試験を実施。
+銀河の画像からスペクトルをどこまで推測できるか。中間年齢の星が銀河の内側と外側のどちらに多いかを、どの程度確かに判定できるか。DESI DR1とLegacy Surveys DR9を組み合わせ、MaNGAの空間分解分光を使って検証した研究です。
 
 ## 主な成果
 
-![SharedPrivateNetV2 の多様体構造・物理と形態の分離・画像単独転移の検証](paper/figures/fig2_disentanglement_morphology.png)
+### DESIの画像とスペクトルの対応
 
-- **マルチモーダル統合の優位と大規模データでの線形 CCA 利得の消失**：`group_logmstar` では画像＋分光統合（`D_concat`: 検証 0.1049 / テスト 0.0997 dex）が画像単独（0.1256 / 0.1207）および分光単独（0.1268 / 0.1294）を一貫して上回る一方、線形 CCA＋残差の優位は $N=1,024$ の `+0.0076` dex から $N=243,195$ では `+0.00000` dex へ完全消失。
-- **12 次元非線形分解が 44 次元単純連結を 4 物理量で有意に上回る**：検証 29,076 銀河において、12 次元 `V2_joint` が恒星年齢（**+0.058 Gyr**）・sSFR（**+0.017 dex**）・ダスト減光（**+0.003**）・$D_{\mathrm{n}}4000$（**+0.0037**）を有意に改善。凍結テスト（$N=921$ クエリ、偶然率 9.0%）の双方向 Recall@10 は **47.2% / 47.0%**（CCA の 26.6% / 26.7% の約 1.8 倍）。
-- **高精度な画像単独転移**：推論時に分光なしで `c_img` から分光共有座標 `c_spec` を **$R^2 = 0.933$**（統合 `c` に対し **$R^2 = 0.983$**）で予測し、10 成分 GMM 一致率は **68.1%**（信頼度 $\ge 0.85$ で **93.4%**）に到達。
-- **連続多様体と物理・形態の明瞭な分離**：2NN 固有次元は **8.22**（ペア）/ **3.98**（共有）で離散クラスタ最適数（$k=1\text{--}10$）は存在せず、連続多様体であることを確認。`u_img` は CAS 非対称度（$R^2=0.532$）・塊状度（$0.391$）・Gini（$0.352$）を分離し、`c` は速度分散（$0.601$）・静穏度（$0.652$）・MaNGA T-Type（$0.536$）・Sérsic $n$（$0.615$）を捉える。
-- **DR9 地上シーイング下では動径プロファイルが支配的**：$64\times 64$ 残差 CNN で渦状腕・棒構造の方位角位相を破壊しても $M_\star$・sSFR・$D_{\mathrm{n}}4000$ の有意な劣化は見られず、動径方向の色・表面輝度プロファイルが主因であることを実証。
+- **273,200銀河**を空域で分け、学習243,195件、検証29,076件、凍結テスト929件を使用しました。共有・画像固有・分光固有の各4座標を学習し、座標群間の相関も測定しました。各群が表す物理量には重なりがあります。
+- **双方向検索**では、凍結テストの検索対象921件で正解が上位10件に入る割合は47.2%と47.0%でした。線形CCAは26.6%と26.7%、同じ候補集合の偶然水準は9.0%です。
+- **恒星質量の予測**では、群カタログに測定値があるテスト172件で単純連結の平均絶対誤差が12次元モデルより小さくなりました（0.0997対0.1148 dex）。単純連結に対するCCA＋残差の検証時の改善は、学習1,024件で0.0076 dex、243,195件ではほぼゼロでした。[学習曲線](paper/tables/cca_paired_gains.csv) · [テスト成績](paper/tables/final_test_metrics.csv)
+- **方位角方向の構造**を崩すと、線形画像モデルでは質量予測の誤差が増えました。再学習した畳み込みネットワークでは変化の区間にゼロを含みました。[比較図](paper/figures/fig4_azimuthal_ablation.pdf)
 
-## リポジトリ構成と再現手順
+### MaNGAの標本全体の傾向と個別判定
+
+![二つの恒星集団モデルで測った内外差と、3種類の重みで外側優位となった割合](paper/radial-histories/figures/catalogue.png)
+
+当初の149銀河は画像・マルチモーダル学習から除外しましたが、131銀河が分光VAEの事前学習に含まれました。拡張検証では表現学習と重ならない**2,126銀河・118ブロック**を使用しました。Dₙ4000の外−内の差の平均絶対誤差は単純連結0.075553、CCA＋残差0.076071、改善幅は−0.000518（95%区間−0.000862〜−0.000225）でした。[外部検証](runs/scale-v1/manga_expanded/metrics.csv) · [潜在軸の条件付き検証](runs/scale-v1/axis_rotation/conditional.csv)
+
+| 問い | 対象と結果 |
+| --- | --- |
+| 1億年超〜10億年の星の質量寄与は外側で大きいか | 実銀河1,930件中1,066件で、FIREFLYの2モデルと3重みの全6条件が外側優位でした（55.2%、95%区間52.9〜57.4%）。 |
+| 2モデルが一致すれば方向は正しいか | 真の差がある模擬3,090組のうち縮小版の2設定が一致したのは1,789組。そのうち正答は1,079組でした（60.3%、57.7〜62.9%）。 |
+| 真の差がゼロのときも方向を判定してしまうか | 模擬770組中426組で同じ非ゼロ方向を選びました（55.3%、50.7〜59.8%）。採用の3条件を同時に満たす閾値は5分割のどの訓練部分でも見つかりませんでした。 |
+| 別の観測指標から何が分かるか | 判定が逆転した356銀河のうち、内外の測定が揃った28件中23件でHα/HβとW3/近紫外線がともに外側で低く、減光が弱いという解釈と整合しました。 |
+
+模擬実験の成績は入力履歴・分解能・雑音に依存するため、個々の実銀河の判定が正しい確率には換算できません。輝線と測光が反映する時間尺度も異なります。
+
+[観測集計](runs/scale-v1/sfh_controls/observed.csv) · [回収成績](runs/scale-v1/sfh_controls/scores.csv) · [判定保留](runs/scale-v1/sfh_controls/policy.csv) · [内外環の検証](runs/scale-v1/ff_uv_ir/ring_checks.csv) · [研究サイト](https://iwasakida.github.io/research/?lang=ja#radial-histories-ja)
+
+## 構成と再現手順
 
 | パス | 内容 |
 | --- | --- |
-| [`paper/`](paper/) | 論文 PDF（`manuscript.pdf`）、LaTeX 原稿（`manuscript.tex`）、図表・集計表 |
-| [`scripts/`](scripts/) | 再現パイプライン一式（`01_manifest.py`〜`25_plot_paper_figures.py`） |
-| [`configs/`](configs/)・[`tests/`](tests/) | YAML 設定（`pilot.yaml`, `scale.yaml`）および単体テスト（`pytest` 14 件通過） |
+| [paper/](paper/) | DESI論文・図・集計表 |
+| [paper/radial-histories/](paper/radial-histories/) | MaNGA英語草稿・図・再現手順 |
+| [runs/scale-v1/](runs/scale-v1/) | 公開用の測定値・模擬実験の結果・検証表 |
+| [scripts/](scripts/) | DESI解析01〜25、MaNGA追加検証26〜66、対照実験と公開用ツール67〜73 |
+| [tests/](tests/) | 数値計算と標本分割のテスト |
 
-詳細な再現手順は [`REPRODUCING.md`](REPRODUCING.md)、図表一覧は [`paper/README.md`](paper/README.md) を参照してください。
+[再現ガイド](REPRODUCING.md)から始めてください。MaNGA草稿の図の再生成と比較表の照合は同梱データで実行できます。観測画像・学習済みモデル・第三者の恒星テンプレートは同梱していません。

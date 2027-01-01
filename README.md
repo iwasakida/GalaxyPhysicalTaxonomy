@@ -1,46 +1,49 @@
 # GalaxyPhysicalTaxonomy — Beyond the Hubble Sequence
 
-**Shared and Private Multimodal Representations of 273,000 DESI DR1 BGS and Legacy Surveys DR9 Galaxies**
-
 **English** | [日本語 (Japanese)](README.ja.md)
 
-> **Paper (Quick Access):** [**Open Manuscript PDF (`paper/manuscript.pdf`)**](paper/manuscript.pdf) · [LaTeX Source (`paper/manuscript.tex`)](paper/manuscript.tex) · [Figures & Tables (`paper/README.md`)](paper/README.md) · [Reproduction Guide (`REPRODUCING.md`)](REPRODUCING.md)
+> **DESI multimodal study** · [Paper PDF](paper/manuscript.pdf) · [LaTeX](paper/manuscript.tex) · [Figures and tables](paper/README.md) · [Reproduce](REPRODUCING.md)
+>
+> **MaNGA radial histories** · [Draft PDF](paper/radial-histories/manuscript.pdf) · [LaTeX](paper/radial-histories/manuscript.tex) · [Results](runs/scale-v1/sfh_controls/REPORT.md) · [Reproduce](paper/radial-histories/README.md)
 
-![Bidirectional real-galaxy atlas pairing Legacy Surveys DR9 grz cutouts with DESI DR1 optical spectra](paper/figures/fig3_bidirectional_atlas.png)
+![Matching galaxy images and spectra in both directions on the DESI test set](paper/figures/fig3_bidirectional_atlas.png)
 
----
-
-## Data Used
-
-- **Paired DESI DR1 BGS + Legacy Surveys DR9 imaging**: **273,200** nearby galaxies ($0.03 \le z < 0.15$) pairing 6D DESI spectral VAE posterior means with $128\times 128$ ($0.262''/\mathrm{px}$) DR9 $grz$ linear-flux FITS cutouts (global $\operatorname{arcsinh}$ stretch preserving absolute luminosity and color; strict WCS $\le 0.25\,\mathrm{px}$ and missing-pixel $\le 3\%$ gates).
-- **Sky-disjoint HEALPix partitions**: **243,195** training, **29,076** validation (1,305 sky blocks), and a pre-registered one-shot frozen test set of **929** galaxies across **597** unseen sky blocks (0 ID or HEALPix overlap).
-- **Physical & morphological benchmarks**: DESI DR1 BGS Group Catalog stellar mass (`group_logmstar`: 48,282 train / 5,716 val / 172 test), FastSpecFit v4.0 diagnostics ($N=29,076$), non-parametric CAS / Gini / $M_{20}$ morphology ($N=3,000$ DR9 $r$-band cutouts), plus an isolated external **MaNGA DR17 IFU** sample (**149** galaxies across 57 sky/group blocks, matched to MaNGA Visual Morphology).
-
-## Methodology
-
-- **Physics-informed Shared–Private factorization (`SharedPrivateNetV2`)**: A dual-branch encoder (4-stage residual CNN on $6\times 32\times 32$ masked cutouts + photometric MLP for imaging; 3-layer MLP for 6D spectra) maps each galaxy into unconstrained continuous coordinates:
-  - **Shared (`c`, 4D)**: Physical state jointly encoded in imaging and spectroscopy.
-  - **Image-private (`u_img`, 4D)**: Pure 2D morphological structure orthogonal to spectra.
-  - **Spectrum-private (`u_spec`, 4D)**: Spectral variance orthogonal to visual appearance.
-- **Scale-preserving alignment**: Uses symmetric InfoNCE contrastive loss only after separate projection heads, paired with direct Euclidean MSE alignment $\|c_{\mathrm{img}}-c_{\mathrm{spec}}\|_2^2$, self/cross-modal reconstruction, scale-invariant cross-correlation orthogonality, and a VICReg variance floor (avoiding hyperspherical norm collapse).
-- **Fair readout & azimuthal ablation**: All representations are compared under identical train-fit Ridge regressors ($\alpha=10$) with 2,000 HEALPix block-bootstrap intervals, plus matched elliptical annular phase-scrambling ablations on a $64\times 64$ residual CNN.
+What can a galaxy image tell us about its spectrum? How confidently can we infer where its intermediate-age stars reside? These studies pair DESI DR1 spectra with Legacy Surveys DR9 images and use spatially resolved MaNGA data to test the limits of those inferences.
 
 ## Key Findings
 
-![Manifold structure, physical-morphological disentanglement, and image-only transfer of SharedPrivateNetV2](paper/figures/fig2_disentanglement_morphology.png)
+### DESI · Matching images and spectra
 
-- **Multimodal fusion beats single modalities, while linear CCA gains vanish at scale**: Combining imaging and spectroscopy (`D_concat`: 0.1049 val / 0.0997 test dex) outperforms both image-only (0.1256 / 0.1207) and spectrum-only (0.1268 / 0.1294) on `group_logmstar`, whereas linear CCA + residuals shrinks monotonically from `+0.0076` dex at $N=1,024$ to `+0.00000` dex at $N=243,195$.
-- **Compact 12D nonlinear factorization beats 44D concatenation on four diagnostics**: Across 29,076 validation galaxies, 12D `V2_joint` significantly improves stellar age (**+0.058 Gyr**), sSFR (**+0.017 dex**), dust attenuation (**+0.003**), and $D_{\mathrm{n}}4000$ (**+0.0037**). On the frozen test set ($N=921$ queries, 9.0% chance), bidirectional Recall@10 reaches **47.2% / 47.0%** (nearly doubling CCA's 26.6% / 26.7%).
-- **High-accuracy image-only transfer**: Without spectra at inference, `c_img` predicts spectroscopic `c_spec` with **$R^2 = 0.933$** (`c_img -> c`: **$R^2 = 0.983$**) on 929 unseen test galaxies, achieving **68.1%** 10-component GMM agreement (**93.4%** at confidence $\ge 0.85$).
-- **Continuous manifold & clean disentanglement**: Intrinsic 2NN dimensionality is **8.22** (paired) / **3.98** (shared) with no discrete cluster optimum ($k=1\text{--}10$). `u_img` isolates CAS asymmetry ($R^2=0.532$), clumpiness ($0.391$), and Gini ($0.352$), while `c` captures velocity dispersion ($0.601$), quiescence ($0.652$), MaNGA T-Type ($0.536$), and Sérsic $n$ ($0.615$).
-- **Radial profiles dominate at DR9 seeing**: Disrupting spiral-arm and bar phases via elliptical annular phase-scrambling on a $64\times 64$ residual CNN yields no statistically significant degradation on $M_\star$, sSFR, or $D_{\mathrm{n}}4000$.
+- **273,200 pairs** comprise 243,195 training, 29,076 validation and 929 frozen test galaxies in separate sky regions. The encoder learns four shared, four image-specific and four spectrum-specific coordinates. We measured residual correlations between the blocks. Their physical meanings can overlap.
+- **Retrieval.** On 921 eligible test queries, the correct galaxy ranked in the top ten in 47.2% and 47.0% of searches in opposite directions. Linear CCA reached 26.6% and 26.7%, against a 9.0% chance level in the matched pools.
+- **Stellar mass.** Direct feature concatenation had lower mean absolute error than the compact encoder on the 172 test galaxies with group-catalogue masses (0.0997 vs 0.1148 dex). The validation gain from CCA plus residuals over concatenation fell from 0.0076 dex at 1,024 training pairs to approximately zero at 243,195. [Learning curves](paper/tables/cca_paired_gains.csv) · [Test metrics](paper/tables/final_test_metrics.csv)
+- **Spatial structure.** Scrambling azimuthal structure increased mass error in the linear image model. The interval for the change in the retrained convolutional network included zero. [Ablation](paper/figures/fig4_azimuthal_ablation.pdf)
 
-## Repository Structure & Reproduction
+### MaNGA · From a population trend to an individual decision
+
+![Two stellar population fits and the frequency of a higher outer fraction under three weighting schemes](paper/radial-histories/figures/catalogue.png)
+
+The original 149-galaxy comparison excluded the objects from image and multimodal training, but 131 contributed to spectral VAE pretraining. The expanded test uses **2,126 new galaxies** across 118 sky and group blocks. For the outer minus inner Dₙ4000 difference, concatenation had MAE 0.075553 and CCA plus residuals 0.076071. The paired gain was −0.000518 (95% block interval −0.000862 to −0.000225). [External validation](runs/scale-v1/manga_expanded/metrics.csv) · [Conditional axis tests](runs/scale-v1/axis_rotation/conditional.csv)
+
+| Question | Sample and result |
+| --- | --- |
+| Is the fitted mass fraction in stars older than 0.1 and up to 1 Gyr higher outside? | In 1,066 of 1,930 observed galaxies, all six FIREFLY model and weighting combinations give an outer excess (55.2%, 95% interval 52.9–57.4%). |
+| Does agreement imply a correct sign? | In 3,090 nonzero simulated pairs, two reduced FIREFLY fits agreed on 1,789 directions. Of those, 1,079 were correct (60.3%, 57.7–62.9%). |
+| Can both fits assign a direction when the true contrast is zero? | Yes, in 426 of 770 simulated pairs (55.3%, 50.7–59.8%). No amplitude threshold met all three selection criteria in any training fold. |
+| What do independent tracers suggest? | Of 356 catalogue reversals, 28 had matched annular measurements. In 23, both Hα/Hβ and W3/NUV were lower outside, consistent with weaker attenuation. |
+
+The mock results depend on the injected histories, resolution and noise. They do not give a probability of correctness for a particular observed galaxy. The line and photometric tracers probe different timescales.
+
+[Observed fractions](runs/scale-v1/sfh_controls/observed.csv) · [Recovery scores](runs/scale-v1/sfh_controls/scores.csv) · [Abstention tests](runs/scale-v1/sfh_controls/policy.csv) · [Annular checks](runs/scale-v1/ff_uv_ir/ring_checks.csv) · [Research website](https://iwasakida.github.io/research/#radial-histories)
+
+## Repository structure and reproduction
 
 | Path | Contents |
 | --- | --- |
-| [`paper/`](paper/) | Manuscript PDF (`manuscript.pdf`), LaTeX source (`manuscript.tex`), figures, and aggregate tables |
-| [`scripts/`](scripts/) | End-to-end reproducible pipeline (`01_manifest.py` through `25_plot_paper_figures.py`) |
-| [`configs/`](configs/) & [`tests/`](tests/) | YAML specs (`pilot.yaml`, `scale.yaml`) and automated unit tests (`pytest`, 14 passing) |
+| [paper/](paper/) | DESI manuscript, figures and aggregate tables |
+| [paper/radial-histories/](paper/radial-histories/) | MaNGA working paper, figure files and independent reproduction instructions |
+| [runs/scale-v1/](runs/scale-v1/) | Selected derived measurements, simulation outputs and audit tables |
+| [scripts/](scripts/) | DESI analysis 01–25, MaNGA follow-up 26–66, controls and release utilities 67–73 |
+| [tests/](tests/) | Numerical and data-splitting tests |
 
-See [`REPRODUCING.md`](REPRODUCING.md) for step-by-step reproduction instructions and [`paper/README.md`](paper/README.md) for the complete figure and table index.
+Start with the [reproduction guide](REPRODUCING.md). The published tables suffice to rebuild the radial-history figures and check the paper's selection table. Survey images, pretrained networks and third-party template files are excluded.

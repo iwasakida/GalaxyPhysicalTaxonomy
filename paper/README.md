@@ -1,5 +1,9 @@
 # Paper and Figures
 
+[MaNGA radial histories](radial-histories/README.md) · [日本語](radial-histories/README.ja.md) · [Draft PDF](radial-histories/manuscript.pdf)
+
+## DESI
+
 **[Open the manuscript PDF](manuscript.pdf)** · [LaTeX source](manuscript.tex) · [Reproduction instructions](../REPRODUCING.md)
 
 | Figure | Description |

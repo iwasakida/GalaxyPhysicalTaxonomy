@@ -1,8 +1,8 @@
 # 実装と引き継ぎ
 
-拡大実験の最新状況は [SCALE_HANDOFF.md](SCALE_HANDOFF.md) と [scale-v1 の結果](runs/scale-v1/PROGRESS.md) に記録した。
+拡大実験の最新状況は [SCALE_HANDOFF.md](SCALE_HANDOFF.md) と scale-v1 の結果（ローカル出力 `runs/scale-v1/PROGRESS.md`） に記録した。
 
-最終更新 2026-12-20 JST。実行ID `pilot-v1`。Mac arm64上のPython 3.12.16、Torch 2.16.0、scikit-learn 1.10.0。依存ライブラリは [requirements.txt](requirements.txt) に固定した。コードは新規ディレクトリに置き、実行開始時の版は [audit.json](runs/pilot-v1/audit.json) のファイル別SHA-256、最終版は `verification.json` のSHA-256で識別できる。
+最終更新 2026-12-20 JST。実行ID `pilot-v1`。Mac arm64上のPython 3.12.16、Torch 2.16.0、scikit-learn 1.10.0。依存ライブラリは [requirements.txt](requirements.txt) に固定した。コードは新規ディレクトリに置き、実行開始時の版は audit.json（ローカル出力 `runs/pilot-v1/audit.json`） のファイル別SHA-256、最終版は `verification.json` のSHA-256で識別できる。
 
 ## 完了
 
@@ -11,7 +11,7 @@
 - CNN–MLPの12条件を学習し、別入力モードの質量予測と検索を比較。連続座標、初期値間分散、探索的GMM所属確率、実画像・対応分光の図を保存した。
 - 同一銀河に方位角の対照摂動を適用し、固定回帰器と再学習の両条件を検証した。xGASS・MaNGAの外部照合と必要件数を記録した。DESI最終評価の成績は未算出。
 
-[README.md](README.md) の順番で `01_manifest.py`、`08_evaluate.py`、`02_cutouts.py --preview 1`、`--preview 32`、全件の `02_cutouts.py`、`03_features.py`、`04_baselines.py`（2つの分光初期値）、`05_train.py --skip-existing`、`06_taxonomy.py`、`07_ablation.py` を実行し、同じIDで出力を作った。テストは `.venv/bin/python -m pytest -q` で8件通過。[結果](RESULTS.md) · [実行ログと出力](runs/pilot-v1)
+[README.md](README.md) の順番で `01_manifest.py`、`08_evaluate.py`、`02_cutouts.py --preview 1`、`--preview 32`、全件の `02_cutouts.py`、`03_features.py`、`04_baselines.py`（2つの分光初期値）、`05_train.py --skip-existing`、`06_taxonomy.py`、`07_ablation.py` を実行し、同じIDで出力を作った。テストは `.venv/bin/python -m pytest -q` で8件通過。[結果](RESULTS.md) · 実行ログと出力（ローカル出力 `runs/pilot-v1`）
 
 ## 入力と変更点
 

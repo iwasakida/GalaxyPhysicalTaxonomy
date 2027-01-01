@@ -1,6 +1,6 @@
 # 銀河データベース
 
-本研究のDESI DR1 BGS母集団から、重複・外部検証対象を隔離した**学習246,483銀河・検証29,790銀河**の全候補を登録した。[SQLite本体](runs/scale-v1/galaxy_database.sqlite3) · [最新の収録件数](runs/scale-v1/database_coverage.json) · [学習曲線と外部評価](runs/scale-v1/PROGRESS.md)
+本研究のDESI DR1 BGS母集団から、重複・外部検証対象を隔離した**学習246,483銀河・検証29,790銀河**の全候補を登録した。SQLite本体（ローカル出力 `runs/scale-v1/galaxy_database.sqlite3`） · 最新の収録件数（ローカル出力 `runs/scale-v1/database_coverage.json`） · 学習曲線と外部評価（ローカル出力 `runs/scale-v1/PROGRESS.md`）
 
 候補台帳、取得済み画像、分光、物理量をTARGETIDで結び付けた。整数IDはSQLiteの64ビットINTEGERで保持する。最終評価分割の画像や分光特徴は開発用データベースに収録していない。外部カタログとの照合監査は対象がどの分割と対応したかを記録する。既定の画像検証509銀河は固定し、残りの検証候補を取得しても評価対象は変更しない。
 
@@ -53,3 +53,7 @@ caffeinate -i sh scripts/run_database.sh
 ```
 
 取得記録は `09-acquire-full.log`（学習候補）と `09-acquire-all-development.log`（残る開発候補）、データベースの更新記録は `16-database.log`。対象を拡大して学習曲線のサイズごとに手法が異なる場合も、未評価欄をダッシュとして進捗表を更新する。
+
+## 元のFITSを別媒体に保管するとき
+
+SQLiteの `fits_path` は取得時の相対パスを保持する。128×128画像の再解析には対象のTARGETIDのFITSをそのパスに復元する。SQLite内の32×32画像は直接利用できる。取得手順は[再現ガイド](REPRODUCING.md)を参照。

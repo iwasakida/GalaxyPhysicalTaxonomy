@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=22mm,right=22mm,top=21mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,microtype,graphicx,booktabs,amsmath,xcolor,fancyhdr}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round]{natbib}
+\definecolor{ink}{HTML}{164E68}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={When do stellar population models agree on the sign of a radial age contrast?},pdfauthor={Daiki Iwasaki}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}RADIAL STELLAR POPULATIONS}\fancyhead[R]{\small MaNGA DR17\quad /\quad Research draft}
+\fancyfoot[L]{\small D. Iwasaki}\fancyfoot[R]{\thepage}
+\setlength{\parindent}{1em}\setlength{\parskip}{3pt}
+\setlength{\bibsep}{3pt}\setlength{\emergencystretch}{2em}
+\newcommand{\ha}{H$\alpha$}
+\newcommand{\bd}{H$\alpha$/H$\beta$}
+\newcommand{\re}{R_{\rm e}}
+\newcommand{\fig}[2]{\begin{center}\includegraphics[width=\linewidth]{figures/#1.pdf}\captionof{figure}{#2}\end{center}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\color{ink}\bfseries RESEARCH ARTICLE\quad /\quad WORKING DRAFT\quad /\quad 1 JANUARY 2027}\par
+\vspace{5pt}
+\noindent{\fontsize{20}{23}\selectfont\bfseries An outer excess of intermediate-age stars in MaNGA and the limits of agreement between spectral fits\par}
+\vspace{4pt}
+\noindent{\large Daiki Iwasaki}\par
+\vspace{5pt}
+\noindent\textbf{Abstract.}
+Spatially resolved spectra can reveal where intermediate-age stars reside, but a small difference between radii is sensitive to how a spectrum is decomposed. We compare the fitted mass fraction in stars older than 0.1 and up to 1 Gyr in two annuli of 1,930 galaxies in the MaNGA survey. The fraction is higher outside in 67.6--84.8\% of galaxies across two FIREFLY model sets and three weighting schemes. All six estimates give an outer excess for 55.2\%. To test the interpretation of agreement, we generate 3,860 pairs of spectra with assigned mass fractions and noise levels drawn from the same galaxies. Two reduced FIREFLY fits agree in direction for 1,789 of 3,090 nonzero contrasts, of which 60.3\% have the correct sign. They also assign a common direction to 55.3\% of 770 zero contrasts. Among 28 resolved galaxies selected for model disagreement, 23 show lower outer values of both the Balmer decrement and the infrared-to-ultraviolet flux ratio. The prevalence of an outer excess is robust to the six catalogue summaries. Inferring the direction of a single galaxy's recent history requires additional constraints.
+
+\section{Introduction}
+An outer disc that appears blue can contain more young stars, transmit more of their ultraviolet light, or do both. The distinction matters for studies of radial growth. A map of the present stellar populations records where surviving stars are seen today. Recovering where those stars formed would also require a model of their subsequent movement.
+
+Integral-field surveys allow a comparison of spectra obtained at different radii in the same galaxy \citep{bundy,westfall}. The MaNGA FIREFLY catalogue offers a particularly direct test of model sensitivity. It provides resolved stellar histories estimated from the same observations using two stellar population model sets \citep{wilkinson,neumann}. The catalogue analysis documented differences in recovered stellar ages and metallicities. A comparison along and between galactic bars also found that the inferred age contrast depended on the stellar library \citep{bars}. Our comparison isolates a finite age interval in concentric annuli. We ask how often a specific differential measurement retains its sign when both the population model and the spatial weight change.
+
+The sign of a difference can be unstable even if the two individual estimates are informative. In tests with matched stellar libraries, spectral fitting can still introduce biases \citep{ge}. Forward modelling of simulated galaxies also highlights the effects of spatial resolution and sampling on reconstructed histories \citep{ibarra}. We therefore distinguish three questions. How frequent is an outer excess in the catalogue? When two fits agree on its direction, how often do they recover a known input? Finally, what can ultraviolet and infrared imaging tell us about the galaxies in which the fits disagree?
+
+We focus on the interval $(0.1,1]$ Gyr. This definition separates the target from the very young populations that dominate the ionizing radiation in star-forming regions. We use emission lines to test interpretations of a colour gradient, without treating them as labels for the intermediate-age mass fraction. All numerical experiments below concern this specific interval and these annuli.
+
+\newpage
+\section{The catalogue comparison}
+\subsection{Sample and radial contrast}
+We use a MaNGA DR17 sample matched to DESI DR1 \citep{desi}. We required a unique match within $3''$ and $|\Delta z|\leq0.001$, good imaging and spectra, and exclusion of objects in the earlier representation-learning sample. We selected one observation per target, favouring clean quality flags, resolved radii and better spatial coverage. Of 2,126 objects in the clean parent sample, 196 lacked sufficient common radial coverage. The remaining 1,930 galaxies span $0.0057<z<0.147$ with median $z=0.0347$. The selection favours well-sampled nearby systems. We apply no volume weights.
+
+We matched the MILES and MaStar FIREFLY products by galaxy and observation identifiers and checked the spatial bin maps. We retained bins with valid nonnegative history weights summing to unity within $10^{-4}$, valid areas and positive stellar masses for both models. We required at least five such bins per annulus. The inner annulus covers $0.3\leq R/\re<0.6$ and the outer annulus $1.2\leq R/\re<1.5$, where $\re$ is the effective radius. The catalogue radius assigns a bin to a single annulus.
+
+For model $m$, we sum the tabulated mass weights in the chosen age range to obtain $f_{mi}$ for spatial bin $i$. With weights $w_i$, the contrast in percentage points (pp) is
+\begin{equation}
+D_m(w)=100\left[\frac{\sum_{i\in{\rm outer}} w_i f_{mi}}{\sum_{i\in{\rm outer}}w_i}
+-\frac{\sum_{i\in{\rm inner}} w_i f_{mi}}{\sum_{i\in{\rm inner}}w_i}\right].
+\end{equation}
+We use equal weights, projected area and the bin mass from the corresponding fit. Positive $D_m$ denotes a larger outer fraction. Ties remain in the denominator. A fractional excess need not imply a larger absolute mass.
+
+\fig{catalogue}{\textbf{Radial contrasts in 1,930 galaxies.} (A) Each point shows two fits to the same galaxy. Orange crosses mark strictly opposite signs for equal weights. The dotted line shows equality. (B) The fraction with $D_m>0$ depends on the weighting scheme. The dashed line marks 50\%. Bars give 95\% intervals from 2,000 resamples of 118 sky and group blocks.}
+
+\subsection{A common trend with substantial disagreement}
+The outer fraction exceeds the inner fraction in 1,449 MILES fits and 1,637 MaStar fits with equal weights. Mass weighting reduces these counts to 1,305 and 1,581 (Fig.~1). All six signs are positive in 1,066 galaxies (55.2\%, 95\% interval 52.9--57.4\%) and negative in 96 (5.0\%). The other 768 include ties and sign changes. To isolate the effect of templates from the effect of spatial weights, we also applied each of the two mass maps to both histories. In 356 galaxies the signs oppose each other under all four common weights (equal, area and the two mass maps). We call this the reversal group. The 1,162 unanimous galaxies form the agreement group, and 412 remain outside these two groups.
+
+\newpage
+\section{Testing the sign with known histories}
+\subsection{A controlled experiment across all three groups}
+We assigned one true contrast per galaxy, balancing $-10,-3,0,+3,+10$ pp within each group. The intermediate-age fractions were $0.10\mp D/200$ in the inner and outer spectra, respectively, for a numerical contrast $D$ in pp. We generated both spectra with FSPS and again with GALAXEV \citep{fsps,bc03}. Each pair of generators shares the same assigned history and noise realization. This gives 3,860 pairs from 1,930 galaxies. Catalogue group membership describes the source of the simulated observing conditions. The assigned contrast is independent of the catalogue sign within each group.
+
+The synthesis uses the unscaled luminosities of the simple stellar populations, with mixture coefficients defined before applying mass loss. We match the nominal spectral resolution of the templates and incorporate the measured galaxy velocity dispersion. The simulations include a foreground attenuation curve and correlated Gaussian errors scaled to the signal-to-noise ratio of each annulus. Appendix~A gives the exact construction. The recovered contrasts use the coefficients before any subsequent mass-loss correction. Differences in stellar evolution prescriptions and normalization can still enter a comparison between libraries.
+
+We fit a restricted set of 25 MILES and 27 MaStar templates using the FIREFLY attenuation and fitting procedure. In one run the model estimates the attenuation curve. In the other we supply the full input curve. We also fit the generating grid itself and the alternative synthesis grid by nonnegative generalized least squares (GLS), giving these controls the input attenuation and noise covariance. The controls quantify information available under favourable assumptions. They do not isolate algorithm choice because the fitted basis and noise treatment also change.
+
+\fig{controls}{\textbf{Recovery under the observing conditions of two catalogue groups.} (A) Correct signs among nonzero inputs from the agreement (1,860 pairs) and reversal (570 pairs) groups. A fitted zero counts as incorrect. (B) Absolute recovered contrasts above 3 pp for zero inputs (464 and 142 pairs, respectively). Matched and crossed GLS use the generating and alternative synthesis grids. Fitted and input refer to the attenuation curve. Bars give 95\% block intervals. The remaining 412 galaxies contribute to the pooled estimates in the text.}
+
+\subsection{Where the recovered signs fail}
+Across 3,090 nonzero pairs, matched GLS recovers 77.2\% of signs and crossed GLS 75.1\%, a paired difference of 2.1 pp (0.6--3.5). Matched recovery rises from 64.6\% at 3 pp to 89.8\% at 10 pp. Even with the correct grid, 65.3\% of zero inputs yield an absolute contrast above 3 pp. Under fitted attenuation, MILES and MaStar recover 57.9\% and 53.7\% of nonzero signs. The simulations exhibit frequent reversals in both catalogue groups (Fig.~2). Their rates differ by $-3.6$ pp (reversal minus agreement, $-8.7$ to $+1.2$). We cannot establish a difference in susceptibility from this test.
+
+\newpage
+\section{Can agreement identify reliable measurements?}
+With fitted attenuation, the two signs agree strictly in 1,789 of 3,090 nonzero pairs. Of those, 1,079 recover the assigned direction (60.3\%, 57.7--62.9\%). The models return opposite signs for 1,280 pairs, leaving 21 with at least one zero estimate. When the input contrast is zero, 426 of 770 pairs receive a common nonzero direction (55.3\%, 50.7--59.8\%). A second model fit therefore offers limited protection against a spurious sign in this experiment.
+
+\begin{center}
+\captionof{table}{\textbf{Selecting pairs by the smaller fitted amplitude.} Both fits must have the same nonzero sign. Coverage is the fraction of 3,090 nonzero pairs retained. Accuracy is conditional on retention. The last column gives the fraction of 770 null pairs retained. Each threshold applies to both absolute contrasts.}
+\smallskip
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Attenuation & Minimum (pp) & Retained & Coverage & Accuracy & Null retained\\
+\midrule
+Fitted & 0 & 1,789 & 57.9\% & 60.3\% & 55.3\%\\
+Fitted & 3 & 1,495 & 48.4\% & 60.1\% & 42.6\%\\
+Fitted & 10 & 1,002 & 32.4\% & 58.9\% & 25.6\%\\
+Input & 0 & 1,763 & 57.1\% & 54.7\% & 56.4\%\\
+Input & 3 & 1,332 & 43.1\% & 54.4\% & 40.8\%\\
+Input & 10 & 811 & 26.2\% & 52.8\% & 16.9\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+We tested a rule that withholds a direction unless both amplitudes reach a common minimum (Table~1). Before aggregating these simulations, we specified a training requirement of at least 100 retained nonzero pairs, at least 80\% correct signs among them and at most 10\% retention of null pairs. These are operational targets. They have no special physical status. For each of five held-out folds, we tested thresholds from 0 to 100 pp in steps of 1 pp on the other four folds. No threshold met the three requirements in any training split for either attenuation treatment. The rule therefore abstained throughout. Its conditional accuracy is undefined.
+
+\subsection{Attenuation and model dependence}
+Supplying the input curve changes the reversal rate from 41.4\% to 41.0\%, a paired change of $-0.4$ pp ($-2.9$ to $+2.0$). Sign recovery changes in opposite directions for the two fits. MILES rises from 57.9\% to 60.9\%, while MaStar falls from 53.7\% to 43.8\%. This comparison fixes the entire curve, including its shape. A template mismatch can be partly absorbed by the free continuum correction. The experiment cannot attribute the change to a single fitted dust parameter.
+
+A separate stress test used the 356 reversal galaxies and all five contrasts in each galaxy. It used 198 MILES and 306 MaStar templates, a coarser 5~\AA\ sampling, independent noise and a surviving-mass convention in synthesis (Appendix~A). In 2,848 nonzero pairs, supplying the true curve removed 641 reversals and introduced 643. Another 553 pairs reversed under both treatments. The net rate changed by only $+0.07$ pp ($-2.59$ to $+2.68$). Large changes in individual fits can cancel in a sample average. Several design choices differ between experiments, so the two tests cannot measure the effect of grid size alone.
+
+\subsection{Sensitivity to data quality}
+Restricting the main simulation to an outer signal-to-noise ratio of at least 15 leaves 460 nonzero pairs. Of the 260 pairs with agreeing signs, 147 (56.5\%) have the right direction. This subset differs in source galaxies and assigned histories. It does not measure the causal effect of raising the signal-to-noise ratio of a fixed spectrum.
+
+\newpage
+\section{Ultraviolet and infrared evidence in the reversal group}
+\subsection{What contributes to an outer blue colour?}
+We obtained GALEX and unWISE images for the 356 reversal galaxies \citep{galex,wise,unwise}. We used the \ha\ equivalent width (EW) as a tracer of recent ionizing activity and the Balmer decrement (\bd) as a tracer of attenuation in ionized gas. In a star-forming subset of 188 galaxies, we compared each photometric indicator with each line diagnostic while adjusting for the other diagnostic, stellar mass, redshift and axis ratio. A higher near-ultraviolet to optical colour (NUV$-r$) accompanies lower \ha\ EW and a higher Balmer decrement (partial rank correlations $-0.49$ and $+0.63$, $n=157$). The W3/NUV ratio correlates strongly with the decrement ($+0.84$, 95\% interval 0.78--0.90) and weakly with EW ($+0.004$, $-0.15$ to $+0.15$, $n=161$). W3/W1 correlates with both EW ($+0.67$) and the decrement ($+0.54$, $n=181$). The apertures differ in this comparison.
+
+To compare the same radial regions, we required $\re\geq8''$ (42 galaxies). After line and photometric cuts, 28 galaxies had measurements of all three annular ratios in Fig.~3. All 28 have a lower outer Balmer decrement, and 23 also have lower outer W3/NUV. Of those 23, twelve show increases in both \ha\ EW and NUV/W1. The paired signs are descriptive. They do not establish that each difference exceeds its measurement uncertainty.
+
+\fig{tracers}{\textbf{Outer minus inner differences for the same 28 galaxies.} (A) Each point compares the change in two attenuation indicators. Circles mark higher outer \ha\ EW and crosses mark lower outer EW. (B) Each correlation compares differences in log flux ratios with the change in one log line diagnostic, adjusting for the other. Bars show 95\% intervals from resampling 21 blocks. Both panels use base-ten logarithms and the same photometric sample.}
+
+The change in NUV/W1 follows the EW change after adjustment for the decrement ($+0.60$, 0.35--0.77). The change in W3/NUV follows the decrement after adjustment for EW ($+0.56$, 0.17--0.79). Broadening the images from $8''$ to $12''$ reduces these coefficients to $+0.53$ and $+0.46$. The repeated use of NUV couples the ratios mathematically. Emission from dust heated by older stars, active nuclei, metallicity and spatial mixing further limit their interpretation.
+
+The sign of the EW change agrees with the equal-weight MILES contrast in 12 galaxies and with MaStar in 16. These counts are complementary by selection. Neither constitutes a test of the true intermediate-age fraction, since \ha\ responds chiefly to much younger stars.
+
+\newpage
+\section{Discussion}
+\subsection{A population statement and an individual decision}
+A majority of this sample shows a positive contrast under all six catalogue summaries. The size of that majority depends strongly on what qualifies as an excess. Raising the required contrast from positive to more than 1 pp in every summary leaves 708 galaxies (36.7\%). Requiring more than 5 pp leaves 163 (8.4\%). Small differences contribute substantially to the count. Changing the weights also changes the physical question. Equal bin weights emphasize the spatial sampling of the fit, whereas mass weighting emphasizes the stellar mass represented by each bin.
+
+The simulations show why a consensus cut alone is difficult to interpret. Both fits use the same noisy spectrum and share modelling assumptions. Their errors need not be independent. Two fits can assign mass to the same side of an age boundary even when the input contrast vanishes. The matched GLS control also returns substantial spurious contrasts. The mapped quantity is a sum of coefficients in a sharply bounded age interval, and neighbouring templates can exchange mass without much change in the spectrum. The results are consistent with this mechanism, but they do not decompose the errors uniquely.
+
+\subsection{What the experiments leave unresolved}
+The mock histories sample a narrow family. Their intermediate-age component is centred on 10\%, the two regions share a prescribed mixture within each age interval, and the metallicity and attenuation inputs are estimates derived from the same survey. The assigned signs are nearly balanced. The frequency of correct signs conditional on agreement depends on these choices and on the input prevalence of positive contrasts. In particular, 60.3\% is a property of the injection experiment. It cannot be assigned to an individual catalogue galaxy as a probability.
+
+Only the simulations have known signs. The spatially resolved ultraviolet and infrared subset is small and biased towards large angular sizes and detectable emission. An attenuation gradient may contribute to an outer ultraviolet excess even when the current star formation tracer falls with radius. Inferring a causal partition of young light and attenuation would require a joint treatment of stellar emission, nebular lines and dust geometry. Estimating where stars formed would additionally require a dynamical model.
+
+\section{Conclusions}
+In this DESI-matched MaNGA sample, a larger fitted intermediate-age fraction outside is common. The inference weakens rapidly when we require a substantial excess under every weighting scheme. In our simulations the two FIREFLY configurations often agree when the true contrast is zero, and an amplitude cut cannot meet the specified error and coverage requirements. Fixing attenuation alters individual answers without substantially changing the overall reversal rate. The resolved imaging supports contributions from both young stars and attenuation gradients. We therefore report the population tendency and withhold a catalogue of individual growth directions.
+
+\section*{Data and code availability}
+This analysis uses public \href{https://www.sdss4.org/dr17/manga/}{SDSS DR17 MaNGA} data, the \href{https://www.sdss4.org/dr17/manga/manga-data/manga-firefly-value-added-catalog/}{FIREFLY catalogue}, \href{https://data.desi.lbl.gov/doc/releases/dr1/}{DESI DR1}, the \href{https://www.legacysurvey.org/viewer/}{Legacy Surveys viewer}, \href{https://github.com/micappe/ppxf_data}{pPXF spectra} and \href{https://github.com/FireflySpectra/firefly_release/tree/1.0.1}{FIREFLY 1.0.1}. The analysis scripts, sample identifiers, injection arrays and figure inputs are indexed by the reproduction guide accompanying this draft. The \href{https://github.com/iwasakida/GalaxyPhysicalTaxonomy}{project repository} provides the derived tables and scripts. The original survey images and synthesis grids remain with their providers.
+
+\newpage
+\appendix
+\section{Construction and validation of the mock spectra}
+\subsection{Mixtures and normalization}
+We used the FSPS and GALAXEV grids distributed with pPXF \citep{ppxf}. We interpolated the tabulated fluxes in log age and metallicity at ages 0.025, 0.079, 0.2, 0.5, 1, 1.58, 3.16, 7.94 and 12.59 Gyr, with metallicities $-0.7,-0.4,0,+0.2$ dex. The two youngest components split the inferred young fraction, limited to 0--8\%, in the ratio 3:7. The target component splits its mass in the ratio 2:5:3. We assigned 9\% and 11\% to the next two ages and divided the remainder 3:2 between the oldest two. Each radius uses one interpolated metallicity based on the fitted value and gradient. Missing metallicities use the sample median. The old component is a fixed basis and is not constrained by the age of the Universe at each redshift.
+
+We interpreted the raw synthesis coefficients as initial mass units, without dividing the spectra by surviving fractions. In FIREFLY we converted light to mass using the median-flux normalization factors before a separate mass-loss correction. This aligns the bookkeeping convention, subject to the native mass scales of the libraries. The matched GLS fits recover the exact scale used for synthesis by construction. No claim of absolute cross-library mass calibration follows.
+
+\subsection{Observation model}
+We treated the tabulated synthesis wavelengths as air wavelengths and converted the common grid to vacuum for fitting. We convolved each template on a 1~\AA\ grid with a Gaussian of wavelength-dependent variance
+\begin{equation}
+s^2(\lambda)=\frac{(5~\mathring{\mathrm{A}})^2-F^2(\lambda)}{2.35482^2}
++\left(\frac{\lambda\sigma_\star}{c}\right)^2 .
+\end{equation}
+The native full width at half maximum $F$ is 2.51~\AA\ for the two generating libraries, 2.55~\AA\ for MILES, and $\lambda/R(\lambda)$ from the MaStar file. We interpolated kernels on a 0.25~\AA\ grid of standard deviations. Both radii use the same measured stellar dispersion within one effective radius rounded to 10~km\,s$^{-1}$. A 5~\AA\ target is a common experimental resolution. It does not reproduce each MaNGA line-spread function.
+
+We retained 1,451 samples from 3900 to 6800~\AA\ on the original air grid in steps of 2~\AA. We attenuated each mixture with the FIREFLY implementation of the Calzetti law \citep{calzetti} at the mean fitted colour excess of the two models for that annulus. After normalization to unit median, Gaussian noise has standard deviation $1/({\rm S/N})$ from the corresponding annulus. Adjacent noise samples follow a stationary first-order autoregression with coefficient 0.4, a design assumption. GLS whitens data and models with the corresponding filter. FIREFLY uses marginal errors. The experiment omits emission lines, spatial convolution, sky residuals and wavelength-dependent noise amplitude.
+
+\subsection{Fitting and numerical checks}
+For M11--MILES and MaStar gold v1.1 we selected unique templates nearest to the nine target ages and three metallicities ($-0.7,0,+0.25$ dex) in log age and metallicity. Both use the Kroupa setting. We used the high-pass attenuation estimator and the minimum-$\chi^2$ mass coefficients. A vectorized search implements the branching and mixture steps of FIREFLY 1.0.1. A direct check with the original fitter on 12 spectra from three galaxies reproduced the reported outputs to numerical precision. Three galaxies reached the iteration limit in at least one search. Excluding all three gave 60.3\% accuracy conditional on agreement and a 41.4\% reversal rate. The restricted grid and wavelength interval preclude treating these fits as a reproduction of the full survey pipeline.
+
+\newpage
+\section{Additional tests and statistical conventions}
+The earlier reversal-only stress test uses spectra at 3800--6995~\AA\ in steps of 5~\AA, without explicit velocity broadening. The generating spectra are divided by their surviving mass fractions before interpolation. The two FIREFLY model sets use the full available age and metallicity grids up to 13.5 Gyr. We re-evaluated four exceptionally large search branches serially without pruning. The direct fitter and vectorized search agreed on six verification spectra. We include this test to assess the sensitivity of the reversal rate to an alternative design.
+
+The star-forming subset uses the [N\,II] emission-line diagnostic with $x=\log_{10}([\mathrm{N\,II}]/\mathrm{H}\alpha)<0.05$ and $\log_{10}([\mathrm{O\,III}]/\mathrm{H}\beta)<0.61/(x-0.05)+1.3$, inner \ha\ EW above 6~\AA\ and $2\leq$ \bd\ $\leq8$ within $\re$. We took NUV$-r$ from NASA--Sloan Atlas elliptical Petrosian fluxes. We measured W1 (3.4~$\mu$m), W3 (12~$\mu$m) and NUV in images smoothed to a nominal $12''$ Gaussian width (FWHM). Circular aperture radii were twice $\re$, bounded between $12''$ and $21''$. The annular comparison used projected ellipses and $8''$ FWHM. We subtracted the median of identical apertures centred $42''$--$49''$ away, requiring each flux to exceed three times their Gaussian-scaled median absolute deviation. Ratios use fixed native units. Their ranks and logarithmic differences are invariant to constant multiplicative calibrations. They do not measure total infrared energy.
+
+For the annular line ratios we summed both fluxes on the same valid pixels, required at least five pixels per annulus, formal summed signal-to-noise ratios of at least five in each line, and decrements between 2 and 8. Pixel covariance can reduce the effective precision. Rank correlations use partial correlations of fixed ranks. We report percentile intervals from 2,000 resamples of sky blocks joined across known galaxy groups. Both generators and all records of one galaxy remain together. The membership of each sky block and each of the five folds was fixed before this analysis. We use the same block draws for within-sample differences. The direct comparison between the reversal and agreement groups uses a common draw over the union of blocks. The tests are exploratory. Intervals do not account for model choice or multiplicity.
+
+\begin{thebibliography}{99}\small
+\bibitem[Bruzual \& Charlot(2003)]{bc03} Bruzual G., Charlot S., 2003, MNRAS, 344, 1000. \href{https://doi.org/10.1046/j.1365-8711.2003.06897.x}{Stellar population synthesis}.
+\bibitem[Bundy et al.(2015)]{bundy} Bundy K., et al., 2015, ApJ, 798, 7. \href{https://arxiv.org/abs/1412.1482}{MaNGA survey overview}.
+\bibitem[Calzetti et al.(2000)]{calzetti} Calzetti D., et al., 2000, ApJ, 533, 682. \href{https://doi.org/10.1086/308692}{Dust attenuation}.
+\bibitem[Cappellari(2023)]{ppxf} Cappellari M., 2023, MNRAS, 526, 3273. \href{https://doi.org/10.1093/mnras/stad2597}{pPXF}.
+\bibitem[Conroy et al.(2009)]{fsps} Conroy C., Gunn J. E., White M., 2009, ApJ, 699, 486. \href{https://doi.org/10.1088/0004-637X/699/1/486}{Population synthesis}.
+\bibitem[DESI Collaboration(2026)]{desi} DESI Collaboration, 2026, AJ, 171, 285. \href{https://doi.org/10.3847/1538-3881/ae4c43}{DESI DR1}.
+\bibitem[Ge et al.(2018)]{ge} Ge J., et al., 2018, MNRAS, 478, 2633. \href{https://doi.org/10.1093/mnras/sty1245}{Recovery with matched models}.
+\bibitem[Ibarra-Medel et al.(2019)]{ibarra} Ibarra-Medel H., et al., 2019, MNRAS, 483, 4525. \href{https://doi.org/10.1093/mnras/sty3256}{Tests of the fossil record}.
+\bibitem[Lang(2014)]{unwise} Lang D., 2014, AJ, 147, 108. \href{https://doi.org/10.1088/0004-6256/147/5/108}{unWISE}.
+\bibitem[Martin et al.(2005)]{galex} Martin D. C., et al., 2005, ApJ, 619, L1. \href{https://doi.org/10.1086/426387}{GALEX}.
+\bibitem[Neumann et al.(2022)]{neumann} Neumann J., et al., 2022, MNRAS, 513, 5988. \href{https://doi.org/10.1093/mnras/stac1260}{MaNGA FIREFLY catalogue}.
+\bibitem[Neumann et al.(2024)]{bars} Neumann J., et al., 2024, MNRAS, 534, 2438. \href{https://doi.org/10.1093/mnras/stae2252}{Stellar populations in barred galaxies}.
+\bibitem[Westfall et al.(2019)]{westfall} Westfall K. B., et al., 2019, AJ, 158, 231. \href{https://arxiv.org/abs/1901.00856}{MaNGA data analysis pipeline}.
+\bibitem[Wilkinson et al.(2017)]{wilkinson} Wilkinson D. M., et al., 2017, MNRAS, 472, 4297. \href{https://doi.org/10.1093/mnras/stx2215}{FIREFLY}.
+\bibitem[Wright et al.(2010)]{wise} Wright E. L., et al., 2010, AJ, 140, 1868. \href{https://doi.org/10.1088/0004-6256/140/6/1868}{WISE}.
+\end{thebibliography}
+\end{document}

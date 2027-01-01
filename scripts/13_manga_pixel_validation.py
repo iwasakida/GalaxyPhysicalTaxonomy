@@ -47,6 +47,37 @@ def download(frame, cfg, run, raw, retry_failed):
     return completed
 
 
+def representations(usable, cfg, baseline, model_folder, baselines_only=False):
+    checkpoint_path = model_folder / "model.pt"
+    pixels = np.stack([np.frombuffer(x, dtype="<f2") for x in usable.cnn32]).reshape(-1, 3, 32, 32)
+    masks = np.stack([np.unpackbits(np.frombuffer(x, dtype=np.uint8), count=3072) for x in usable.cnn32_mask])
+    masks = masks.reshape(pixels.shape).astype(bool)
+    small, _ = ACQUIRE.features.block_pool(pixels.astype(np.float32), masks, 2)
+    vector = small.reshape(len(small), -1)
+    image = np.column_stack([usable[baseline["image_columns"]].to_numpy(), baseline["pixel_pca"].transform(vector)])
+    spec = usable[pcs(cfg["spectral_seed"])].to_numpy(float)
+    obs = usable[OBS].to_numpy(float)
+    c, rx, ry = baseline["cca"].transform(image, spec)
+    options = {"A_conditions": obs, "B_image": np.column_stack([obs, image]),
+               "C_spectrum": np.column_stack([obs, spec]), "D_concat": np.column_stack([obs, image, spec]),
+               "E_cca_residual": np.column_stack([obs, c, rx, ry])}
+    if not baselines_only:
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+        scaling = load(model_folder / "transforms.joblib")
+        network = GalaxyEncoder(checkpoint["dimensions"], checkpoint["private"], checkpoint["width"])
+        network.load_state_dict(checkpoint["weights"])
+        network.eval()
+        with torch.no_grad():
+            ci, ui, cs, us = network(torch.tensor(pixels, dtype=torch.float32), torch.tensor(masks),
+                                     torch.tensor(scaling["spec_scaler"].transform(spec), dtype=torch.float32))
+            fused = torch.cat([(normalized(ci) + normalized(cs)) / 2, ui, us], 1).numpy()
+        options["F_shared_private"] = np.column_stack([obs, fused])
+        joined = np.column_stack([image, spec])
+        compressed = scaling["concat_pca"].transform(scaling["concat_scaler"].transform(joined))
+        options["D_pca8"] = np.column_stack([obs, compressed])
+    return options
+
+
 def main():
     args, cfg, run, raw = context(parse_options)
     torch.set_num_threads(2)
@@ -76,32 +107,7 @@ def main():
         raise ValueError("Too few checked MaNGA cutouts")
     if usable.targetid.isin(pd.read_parquet(run / "manifest.parquet", columns=["targetid"]).targetid).any():
         raise ValueError("External galaxy leaked into batch training")
-    pixels = np.stack([np.frombuffer(x, dtype="<f2") for x in usable.cnn32]).reshape(-1, 3, 32, 32)
-    masks = np.stack([np.unpackbits(np.frombuffer(x, dtype=np.uint8), count=3072) for x in usable.cnn32_mask])
-    masks = masks.reshape(pixels.shape).astype(bool)
-    small, _ = ACQUIRE.features.block_pool(pixels.astype(np.float32), masks, 2)
-    vector = small.reshape(len(small), -1)
-    image = np.column_stack([usable[baseline["image_columns"]].to_numpy(), baseline["pixel_pca"].transform(vector)])
-    spec = usable[pcs(cfg["spectral_seed"])].to_numpy(float)
-    obs = usable[OBS].to_numpy(float)
-    c, rx, ry = baseline["cca"].transform(image, spec)
-    options = {"A_conditions": obs, "B_image": np.column_stack([obs, image]),
-               "C_spectrum": np.column_stack([obs, spec]), "D_concat": np.column_stack([obs, image, spec]),
-               "E_cca_residual": np.column_stack([obs, c, rx, ry])}
-    if not args.baselines_only:
-        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
-        scaling = load(model_folder / "transforms.joblib")
-        network = GalaxyEncoder(checkpoint["dimensions"], checkpoint["private"], checkpoint["width"])
-        network.load_state_dict(checkpoint["weights"])
-        network.eval()
-        with torch.no_grad():
-            ci, ui, cs, us = network(torch.tensor(pixels, dtype=torch.float32), torch.tensor(masks),
-                                     torch.tensor(scaling["spec_scaler"].transform(spec), dtype=torch.float32))
-            fused = torch.cat([(normalized(ci) + normalized(cs)) / 2, ui, us], 1).numpy()
-        options["F_shared_private"] = np.column_stack([obs, fused])
-        joined = np.column_stack([image, spec])
-        compressed = scaling["concat_pca"].transform(scaling["concat_scaler"].transform(joined))
-        options["D_pca8"] = np.column_stack([obs, compressed])
+    options = representations(usable, cfg, baseline, model_folder, args.baselines_only)
     # Group and HEALPix memberships are frozen before fitting any outcome predictor.
     groups = EXTERNAL.merge_sky_group(usable)
     y = usable.dn4000_outer_minus_inner.to_numpy(float)

@@ -7,7 +7,7 @@ import pandas as pd
 
 from common import context
 
-SIZES = (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 70000)
+SIZES = (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 70000, 131072, 243195)
 METHODS = ("D_concat", "E_cca_residual")
 MANGA_OUTCOME = "dn4000_outer_minus_inner"
 
@@ -38,6 +38,7 @@ def summarize(datasets, cfg):
         if 1024 not in frames:
             continue
         base = get_gains(frames[1024], block, target)
+        previous = get_gains(frames[70000], block, target) if 70000 in frames else None
         for n, frame in sorted(frames.items()):
             scores = get_gains(frame, block, target)
             if not scores.index.equals(base.index):
@@ -48,11 +49,16 @@ def summarize(datasets, cfg):
             seed, reps = cfg["seed"], cfg["evaluation"]["bootstrap"]
             lo, hi = intervals(gain, blocks, seed, reps)
             dl, dh = intervals(change, blocks, seed, reps)
+            recent = {}
+            if previous is not None and n > 70000:
+                delta = gain - previous.gain.to_numpy()
+                lower, upper = intervals(delta, blocks, seed, reps)
+                recent = {"change_from_70000": delta.mean(), "change_70k_lo": lower, "change_70k_hi": upper}
             rows.append({"dataset": name, "n_train_pairs": n, "n_validation": len(scores),
                          "n_blocks": len(np.unique(blocks)), "concat_mae": scores[METHODS[0]].mean(),
                          "cca_mae": scores[METHODS[1]].mean(), "cca_gain": gain.mean(),
                          "gain_lo": lo, "gain_hi": hi, "gain_change_from_1024": change.mean(),
-                         "gain_change_lo": dl, "gain_change_hi": dh})
+                         "gain_change_lo": dl, "gain_change_hi": dh, **recent})
     return pd.DataFrame(rows)
 
 
@@ -84,6 +90,34 @@ def method_table(frames, outcome):
     return pd.concat(samples, ignore_index=True)
 
 
+def plot_methods(desi, manga, output):
+    labels = ["A · Conditions", "B · Image + conditions", "C · Spectrum + conditions",
+              "D · Concatenation", "E · CCA + residuals", "F · CNN–MLP"]
+    names = {"A_conditions": 0, "B_image_or_photometry": 1, "B_image": 1,
+             "C_spectrum": 2, "D_concat": 3, "E_cca_residual": 4,
+             "F_joint": 5, "F_shared_private": 5}
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+    for ax, rows, title, unit in zip(axes, (desi, manga),
+                                     ("DESI · 113 galaxies", "MaNGA · 149 galaxies"),
+                                     ("Stellar mass MAE (dex)", "Outer − inner Dₙ4000 MAE")):
+        for method, series in rows.groupby("method"):
+            if method not in names:
+                continue
+            index = names[method]
+            scores = series.groupby("n_train_pairs").mae.mean()
+            ax.plot(scores.index, scores, "o-" if index != 4 else "s--",
+                    color=f"C{index}", label=labels[index], markersize=4)
+        ax.set(xscale="log", title=title, xlabel="Training pairs", ylabel=unit)
+        ticks = [512, 2048, 8192, 32768, 70000, 131072, 243195]
+        ax.set_xticks(ticks, [f"{n:,}" for n in ticks], rotation=30, ha="right")
+        ax.grid(alpha=.2)
+    handles, legend = axes[0].get_legend_handles_labels()
+    fig.legend(handles, legend, loc="lower center", ncol=3, frameon=False)
+    fig.tight_layout(rect=(0, .12, 1, 1))
+    fig.savefig(output / "method_curves.png", dpi=170)
+    plt.close(fig)
+
+
 def publish(run, table, manga):
     output = run / "cca_size_comparison"
     output.mkdir(exist_ok=True)
@@ -91,6 +125,8 @@ def publish(run, table, manga):
     if manga:
         by_method = method_table(manga, MANGA_OUTCOME)
         by_method.to_csv(output / "manga_methods.csv", index=False)
+        desi = pd.read_csv(run / "curves_image" / "metrics.csv")
+        plot_methods(desi.loc[desi.n_train_pairs.isin(SIZES)], by_method, output)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.3), layout="constrained")
     for ax, (name, points) in zip(axes, table.groupby("dataset", sort=False)):
         x = points.n_train_pairs
@@ -100,7 +136,7 @@ def publish(run, table, manga):
         ax.set(xscale="log", title=name, xlabel="Training image–spectrum pairs", ylabel="MAE(concat) − MAE(CCA)")
         sizes = sorted(x)
         ticks = [v for v, following in zip(sizes, sizes[1:]) if following / v >= 1.12] + sizes[-1:]
-        ax.set_xticks(ticks, [f"{n:,}" for n in ticks])
+        ax.set_xticks(ticks, [f"{n:,}" for n in ticks], rotation=35, ha="right")
         ax.minorticks_off()
         ax.grid(alpha=.2)
     fig.savefig(output / "paired_gains.png", dpi=170)
@@ -117,9 +153,14 @@ def publish(run, table, manga):
                       "| ---: | ---: | ---: | ---: | ---: |"])
         for r in points.itertuples(index=False):
             lines.append(f"| {r.n_train_pairs:,} | {r.concat_mae:.6f} | {r.cca_mae:.6f} | "
-                         f"{r.cca_gain:+.6f} [{r.gain_lo:+.6f}, {r.gain_hi:+.6f}] | "
+                         f"{r.cca_gain:+.7f} [{r.gain_lo:+.7f}, {r.gain_hi:+.7f}] | "
                          f"{r.gain_change_from_1024:+.4f} [{r.gain_change_lo:+.4f}, {r.gain_change_hi:+.4f}] |")
         lines.append("")
+        latest = points.iloc[-1]
+        if pd.notna(latest.get("change_from_70000")):
+            lines.extend([f"70,000件から{latest.n_train_pairs:,}件への改善幅の変化は"
+                          f"{latest.change_from_70000:+.6f} [95%区間 {latest.change_70k_lo:+.6f}, "
+                          f"{latest.change_70k_hi:+.6f}]。", ""])
     missing = any(not table.loc[table.dataset.eq(name), "n_train_pairs"].eq(4096).any()
                   for name in ("DESI stellar mass", "MaNGA Dn4000"))
     status = "4,096件は取得または評価の完了待ち。" if missing else "2,048件と4,096件の両方を比較済み。"
@@ -130,7 +171,8 @@ def publish(run, table, manga):
                   "今回の画像モデルの学習からは隔離済みで、131銀河は既存分光VAEの学習対象だった。", "",
                   "[改善幅の図](paired_gains.png) · [CSV](paired_gains.csv) · [DESIの手法別学習曲線](../curves_image/learning_curves.png)"])
     if manga:
-        lines.extend(["", "[MaNGAの全手法・全サイズの精度表](manga_methods.csv)"])
+        lines.extend(["", "[MaNGAの全手法・全サイズの精度表](manga_methods.csv) · "
+                      "[両標本の手法別学習曲線](method_curves.png)。点は実測値。FはDESIで3シード平均、MaNGAでシード42。"])
     if not missing:
         d = table.loc[table.dataset.eq("DESI stellar mass")].set_index("n_train_pairs")
         m = table.loc[table.dataset.eq("MaNGA Dn4000")].set_index("n_train_pairs")
@@ -144,7 +186,7 @@ def publish(run, table, manga):
                       if md.gain_lo <= 0 <= md.gain_hi else "95%区間はゼロを含まない。")
         lines.extend(["", "## 判定", "",
                       f"DESIのCCA改善幅の点推定は1,024件で{d.loc[1024, 'cca_gain']:+.4f} dex、"
-                      f"2,048件で{d.loc[2048, 'cca_gain']:+.4f} dex、最新の{dn:,}件で{dd.cca_gain:+.4f} dex。"
+                      f"2,048件で{d.loc[2048, 'cca_gain']:+.4f} dex、最新の{dn:,}件で{dd.cca_gain:+.6f} dex。"
                       f"{dn:,}件と1,024件の改善幅の差は{dd.gain_change_from_1024:+.4f} dex。{change_note}", "",
                       f"MaNGAの{mn:,}件モデルの改善幅は{md.cca_gain:+.4f}。{manga_note}"])
         if dn >= 70000:
